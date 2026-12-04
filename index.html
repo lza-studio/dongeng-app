@@ -3,15 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perpustakaan Dongeng Anak</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<title>Worksheet Anak + Coding</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eaf6fb;--ink:#17324a;--muted:#5a7388;--card:#fff;--sun:#ffc83d;--leaf:#2f9e6b;--sky:#2b8fd6;--line:#cfe5f1;--red:#c0392b}
 *{box-sizing:border-box}html,body{margin:0}
 body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh}
 h1,h2,.btn{font-family:'Baloo 2',Nunito,sans-serif}
-header{padding:16px 16px 6px;text-align:center}
-.banner{display:block;width:100%;max-width:980px;height:auto;margin:0 auto 16px;border-radius:22px}
+header.hud{max-width:956px;margin:14px 12px 8px;padding:12px 14px 10px;background:#060c18;border:2px solid #2b8fd6;border-radius:16px;box-shadow:0 0 0 1px #0b2b4d inset,0 0 20px rgba(43,143,214,.35);color:#fff;font-family:Rajdhani,'Baloo 2',Nunito,sans-serif;text-align:left}
+@media (min-width:980px){header.hud{margin-left:auto;margin-right:auto}}
+.hud-top{display:flex;align-items:center;gap:10px}
+.hud .logo{background:linear-gradient(180deg,#2b8fd6,#1a5fa8);color:#fff;font-weight:700;font-style:italic;letter-spacing:.06em;padding:4px 14px;border-radius:999px;font-size:1.05rem}
+.hud .dept{font-weight:700;font-size:.82rem;line-height:1.1;letter-spacing:.08em;color:#e8f1ff}
+.hud .online{margin-left:auto;display:flex;align-items:center;gap:6px;background:#1f8f4e;color:#fff;font-weight:700;font-size:.78rem;letter-spacing:.08em;padding:4px 10px;border-radius:6px;white-space:nowrap}
+.hud .online i{width:8px;height:8px;border-radius:50%;background:#7dff9f;box-shadow:0 0 8px #7dff9f}
+.hud-title{margin:12px 0 10px;padding:8px 12px;border:1px solid #1d4f80;border-radius:10px;background:#08111f;text-align:center}
+.hud h1{font-family:Rajdhani,'Baloo 2',Nunito,sans-serif;font-size:clamp(1.5rem,7vw,2.5rem);letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:#fff;text-shadow:0 0 14px rgba(77,190,255,.55)}
+.hud-sub{margin-top:4px;font-weight:700;font-size:clamp(.7rem,2.9vw,.9rem);letter-spacing:.14em;color:#5fd0ff;text-transform:uppercase}
+.hud-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.hud-chips span{font-weight:700;font-size:.8rem;letter-spacing:.08em;padding:3px 11px;border:1.5px solid;border-radius:6px;background:#0a1424}
+.c1{color:#ffc83d;border-color:#ffc83d}.c2{color:#4ade80;border-color:#4ade80}.c3{color:#38bdf8;border-color:#38bdf8}.c4{color:#fb923c;border-color:#fb923c}.c5{color:#f472b6;border-color:#f472b6}
+.hud-foot{margin-top:9px;text-align:center;font-weight:700;font-size:.7rem;letter-spacing:.16em;color:#8fa6c0}
 h1{font-size:clamp(1.8rem,6vw,2.6rem);margin:0;line-height:1.1;font-weight:800}
 .sub{color:var(--muted);margin:8px auto 0;max-width:36ch}
 main{max-width:980px;margin:0 auto;padding:16px 16px 56px}
@@ -60,10 +72,14 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
 </style>
 </head>
 <body>
-<header>
-  <img class="banner" src="banner.jpg?v=2" alt="Perpustakaan Dongeng Anak">
-  <h1>Perpustakaan Dongeng Anak</h1>
-  <p class="sub">Cerita bergambar dengan pesan baik, siap dibaca bersama si kecil.</p>
+<header class="hud">
+  <div class="hud-top"><span class="logo">LZA</span><span class="dept">LEARNING<br>CENTER</span><span class="online"><i></i>SISTEM ONLINE</span></div>
+  <div class="hud-title">
+    <h1>Worksheet Anak + Coding</h1>
+    <div class="hud-sub">Belajar seru &middot; Isi di aplikasi</div>
+  </div>
+  <div class="hud-chips"><span class="c1">DONGENG</span><span class="c2">CODING</span><span class="c3">MATEMATIKA</span><span class="c4">AGAMA</span><span class="c5">TEKA-TEKI</span></div>
+  <div class="hud-foot">LZA STUDIO &nbsp;|&nbsp; WORKSHEET &amp; CODING</div>
 </header>
 <div id="top" class="top hidden"><span id="hi"></span><button id="out" class="btn ghost">Keluar</button></div>
 
@@ -110,7 +126,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
   <div id="rd-pages"></div>
 </div>
 
-<footer>Cerita oleh indrisarchive. Hanya untuk anggota.</footer>
+<footer>Cerita oleh indrisarchive &middot; Dikemas oleh LZA. Hanya untuk anggota.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
