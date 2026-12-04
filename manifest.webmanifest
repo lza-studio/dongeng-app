@@ -1,0 +1,25 @@
+{
+ "name": "Perpustakaan Dongeng Anak",
+ "short_name": "Dongeng Anak",
+ "description": "Cerita bergambar dengan pesan baik, siap dibaca bersama si kecil.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#d9f0fb",
+ "theme_color": "#2b8fd6",
+ "lang": "id",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
