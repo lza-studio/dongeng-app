@@ -38,7 +38,21 @@ input:focus,.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .row{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .row b{display:block}.row small{color:var(--muted)}.row .actions{margin:0}
 .card.lock img{filter:grayscale(1);opacity:.5}.sel{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.notice{background:#fff8e1;border:2px solid var(--sun);border-radius:18px;padding:14px 16px;margin:6px 0 16px}.notice p{margin:0 0 10px}.notice .actions{margin:0;flex-wrap:wrap}
 .empty{text-align:center;color:var(--muted);padding:22px 0}
+
+#reader{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+.rd-head{padding:10px 12px 8px;background:#fff;border-bottom:2px solid var(--line)}
+.rd-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.rd-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Baloo 2',sans-serif}
+.rd-row .btn{padding:7px 14px;font-size:.92rem}.btn.on{background:var(--sky);color:#fff}
+.rd-hint{margin:0;font-size:.85rem;color:var(--muted)}
+#rd-pages{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;max-width:900px;width:100%;margin:0 auto}
+.pg{position:relative;width:100%;background:#fff;border-radius:10px;overflow:hidden;margin-bottom:12px;box-shadow:0 2px 10px rgba(23,50,74,.12);container-type:inline-size;aspect-ratio:3/4}
+.pg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;pointer-events:none}
+#reader.fill .ov{pointer-events:auto;cursor:text}
+.fld{position:absolute;transform:translate(-50%,-50%);width:14%;border:0;background:transparent;text-align:center;font:700 5cqw 'Baloo 2',Nunito,sans-serif;color:#0b3d91;padding:0;margin:0;outline:none;pointer-events:none;border-radius:8px}
+#reader.fill .fld{pointer-events:auto;background:rgba(43,143,214,.12)}
 .hidden{display:none!important}
 h2.sec{margin:24px 0 10px}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px}
@@ -74,6 +88,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
   </section>
 
   <section id="lib" class="hidden">
+    <div id="notice" class="notice hidden"><p><b>Kamu sudah terdaftar, tapi belum punya paket.</b><br>Lihat-lihat dulu isinya. Untuk baca atau unduh file, beli paket dulu ke admin. Setelah dibayar, admin akan membuka aksesmu.</p><div class="actions"><a id="wa2" class="btn alt" target="_blank" rel="noopener">Beli paket via WhatsApp</a><button id="cek2" class="btn ghost">Sudah dibuka? Cek akses</button></div></div>
     <div id="tabs2" class="tabs"><div id="cats" style="display:contents"></div><button class="btn hidden" id="tb-admin">Anggota</button></div>
     <div id="pane-buku">
       <div class="bar"><input id="q" type="search" placeholder="Cari judul atau pesan" aria-label="Cari dongeng"></div>
@@ -86,9 +101,19 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
     </div>
   </section>
 </main>
+<div id="reader" class="hidden">
+  <div class="rd-head">
+    <div class="rd-row"><button id="rd-x" class="btn ghost">Tutup</button><b id="rd-title"></b></div>
+    <div class="rd-row"><button id="rd-fill" class="btn">Isi pakai keyboard</button><button id="rd-clear" class="btn ghost">Hapus isian</button><button id="rd-dl" class="btn alt hidden">Unduh</button></div>
+    <p id="rd-hint" class="rd-hint hidden">Ketuk di lembar, lalu ketik jawabanmu. Isian tersimpan otomatis di HP ini.</p>
+  </div>
+  <div id="rd-pages"></div>
+</div>
+
 <footer>Cerita oleh indrisarchive. Hanya untuk anggota.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="config.js"></script>
 <script>
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
@@ -108,11 +133,10 @@ async function boot(){
   if(!session)return view("auth");
   const {data,error}=await sb.from("profiles").select("*").eq("id",session.user.id).single();
   if(error||!data){await sb.auth.signOut();return view("auth")}
-  me=data;$("#hi").textContent="Halo, "+me.nama+(me.is_admin?" · Admin":me.paket?" · "+pname(me.paket):"");
-  if(me.status!=="approved"){
-    $("#waitmsg").textContent=me.status==="rejected"?"Akunmu belum disetujui. Hubungi penjual lewat WhatsApp.":"Pendaftaran sudah masuk. Kabari penjual supaya akunmu segera disetujui.";
-    $("#wa").href="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" sudah daftar di Perpustakaan Dongeng. Mohon disetujui ya.");
-    return view("wait")}
+  me=data;$("#hi").textContent="Halo, "+me.nama+(me.is_admin?" · Admin":me.paket&&me.status==="approved"?" · "+pname(me.paket):" · Belum ada paket");
+  const ok=me.is_admin||me.status==="approved";
+  $("#notice").classList.toggle("hidden",ok);
+  $("#wa2").href="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" sudah daftar di Perpustakaan Dongeng. Saya mau beli paket.");
   $("#tb-admin").classList.toggle("hidden",!me.is_admin);
   view("lib");await loadBooks();
 }
@@ -155,13 +179,15 @@ async function loadBooks(){
 }
 const LV={A:1,B:2,C:3},KEY=["","A","B","C"];
 const myLv=()=>me?(me.is_admin?3:me.status==="approved"?(LV[me.paket]||0):0):0;
+const canDl=()=>!!me&&(me.is_admin||(me.status==="approved"&&me.paket==="C"));
 const pname=k=>(typeof PAKET!=="undefined"&&PAKET[k])||("Paket "+k);
 function card(b){
-  const lock=b.level>myLv(),cv=covers[b.cover_path]||"";
-  const act=lock?`<button class="btn ghost" data-a="upgrade" data-id="${esc(b.id)}">Terkunci · ${esc(pname(KEY[b.level]))}</button>`
+  const nm=myLv()===0,lock=b.level>myLv(),cv=covers[b.cover_path]||"";
+  const act=nm?`<button class="btn" data-a="beli" data-id="${esc(b.id)}">Beli paket ke admin</button>`
+    :lock?`<button class="btn ghost" data-a="upgrade" data-id="${esc(b.id)}">Terkunci · ${esc(pname(KEY[b.level]))}</button>`
     :(!b.file_path&&b.link_url?`<button class="btn" data-a="link" data-id="${esc(b.id)}">Buka</button>`
-    :`<button class="btn" data-a="baca" data-id="${esc(b.id)}">Baca</button><button class="btn alt" data-a="unduh" data-id="${esc(b.id)}">Unduh</button>`);
-  return `<article class="card${lock?" lock":""}"><img src="${cv}" alt="Sampul ${esc(b.judul)}"><div class="body"><h2>${esc(b.judul)}</h2><p class="moral">${esc(b.pesan)}</p>${b.halaman?`<span class="meta">${b.halaman} halaman</span>`:""}<div class="actions">${act}</div></div></article>`}
+    :`<button class="btn" data-a="baca" data-id="${esc(b.id)}">Baca</button>${canDl()?`<button class="btn alt" data-a="unduh" data-id="${esc(b.id)}">Unduh</button>`:""}`);
+  return `<article class="card${lock&&!nm?" lock":""}"><img src="${cv}" alt="Sampul ${esc(b.judul)}"><div class="body"><h2>${esc(b.judul)}</h2><p class="moral">${esc(b.pesan)}</p>${b.halaman?`<span class="meta">${b.halaman} halaman</span>`:""}<div class="actions">${act}</div></div></article>`}
 function render(){
   const q=$("#q").value.trim().toLowerCase();
   let html="",n=0;
@@ -193,14 +219,14 @@ document.addEventListener("click",async e=>{
   const ct=e.target.closest("[data-c]");if(ct){$("#q").value="";return tab(ct.dataset.c)}
   const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,id=t.dataset.id;
   const b=books.find(x=>x.id===id);
+  if(a==="beli")return window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" sudah daftar. Saya mau beli paket untuk membuka \""+b.judul+"\" dan isi lainnya."),"_blank");
   if(a==="upgrade"){const need=pname(KEY[b.level]);
     return window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" mau upgrade ke "+need+" supaya bisa buka \""+b.judul+"\"."),"_blank")}
   if(a==="link")return window.open(b.link_url,"_blank","noopener");
   if(a==="baca"||a==="unduh"){
-    const w=a==="baca"?window.open("","_blank"):null;
-    const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(b.file_path,600,a==="unduh"?{download:b.judul+".pdf"}:undefined);
-    if(error){if(w)w.close();return alert("Gagal membuka file. Coba lagi.")}
-    if(w)w.location=data.signedUrl;else location.href=data.signedUrl;
+    if(myLv()===0)return alert("Beli paket dulu ke admin untuk membuka file ini.");
+    if(a==="baca")return openReader(b);
+    return dl(b);
   }
   if(a==="setuju")setStatus(id,{status:"approved",paket:$("#pk-"+id).value});
   if(a==="tolak"||a==="cabut")setStatus(id,{status:"rejected"});
@@ -209,9 +235,84 @@ document.addEventListener("change",e=>{const t=e.target.closest("select[data-p]"
   if(t&&t.closest("#active"))setStatus(t.dataset.p,{paket:t.value})});
 $("#t-masuk").onclick=()=>setMode("masuk");$("#t-daftar").onclick=()=>setMode("daftar");
 $("#go").onclick=submitAuth;$("#pass").onkeydown=e=>{if(e.key==="Enter")submitAuth()};
-$("#q").oninput=render;$("#cek").onclick=boot;
+$("#q").oninput=render;$("#cek").onclick=boot;$("#cek2").onclick=boot;
 $("#tb-admin").onclick=()=>tab("admin");
 $("#out").onclick=async()=>{await sb.auth.signOut();me=null;view("auth")};
+
+/* ===== Pembaca PDF + isi pakai keyboard ===== */
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+let rd=null,rdTok=0;
+async function dl(b){
+  if(!canDl())return alert("Unduh hanya untuk Paket C.");
+  const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(b.file_path,600,{download:b.judul+".pdf"});
+  if(error)return alert("Gagal mengunduh file. Coba lagi.");
+  location.href=data.signedUrl;
+}
+function setFill(on){
+  $("#reader").classList.toggle("fill",on);$("#rd-fill").classList.toggle("on",on);
+  $("#rd-fill").textContent=on?"Selesai isi":"Isi pakai keyboard";
+  $("#rd-hint").classList.toggle("hidden",!on);
+  if(!on&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+}
+function saveF(){if(!rd)return;try{localStorage.setItem(rd.key,JSON.stringify(rd.fields.filter(f=>f.t.trim())))}catch(e){}}
+function fitW(i){i.style.width=Math.max(14,i.value.length*3.6)+"%"}
+function mkField(f,ov){
+  const i=document.createElement("input");i.className="fld";i.value=f.t;i.autocomplete="off";i.setAttribute("autocapitalize","off");
+  i.style.left=f.x*100+"%";i.style.top=f.y*100+"%";fitW(i);
+  i.oninput=()=>{f.t=i.value;fitW(i);saveF()};
+  i.onblur=()=>{if(!i.value.trim()){if(rd)rd.fields=rd.fields.filter(z=>z!==f);i.remove()}saveF()};
+  ov.appendChild(i);return i;
+}
+async function renderPage(el){
+  if(el.dataset.done||!rd)return;el.dataset.done="1";
+  const pdf=rd.pdf;
+  try{
+    const pg=await pdf.getPage(+el.dataset.p);
+    const w=el.clientWidth||320,dpr=Math.min(window.devicePixelRatio||1,2);
+    const v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:w/v0.width*dpr});
+    const cv=el.querySelector("canvas");cv.width=v.width;cv.height=v.height;
+    el.style.aspectRatio=v0.width+"/"+v0.height;
+    await pg.render({canvasContext:cv.getContext("2d"),viewport:v}).promise;
+  }catch(e){}
+}
+async function openReader(b){
+  const tok=++rdTok;
+  $("#reader").classList.remove("hidden");document.body.style.overflow="hidden";
+  $("#rd-title").textContent=b.judul;$("#rd-dl").classList.toggle("hidden",!canDl());$("#rd-dl").onclick=()=>dl(b);
+  $("#rd-pages").innerHTML='<p class="empty">Memuat file...</p>';setFill(false);
+  history.pushState({rd:1},"");
+  try{
+    const {data:blob,error}=await sb.storage.from(BUCKET).download(b.file_path);
+    if(error||!blob)throw error||new Error("kosong");
+    const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
+    if(tok!==rdTok)return;
+    const key="isi:"+me.id+":"+b.id;let fields=[];
+    try{fields=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
+    rd={book:b,pdf,key,fields,obs:null};
+    const first=await pdf.getPage(1),v1=first.getViewport({scale:1}),box=$("#rd-pages");box.innerHTML="";
+    rd.obs=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)renderPage(x.target)}),{root:box,rootMargin:"700px 0px"});
+    for(let n=1;n<=pdf.numPages;n++){
+      const el=document.createElement("div");el.className="pg";el.dataset.p=n;el.style.aspectRatio=v1.width+"/"+v1.height;
+      el.innerHTML='<canvas></canvas><div class="ov"></div>';
+      const ov=el.querySelector(".ov");
+      fields.filter(f=>f.p===n).forEach(f=>mkField(f,ov));
+      ov.onclick=e=>{
+        if(e.target!==ov||!rd)return;
+        const r=ov.getBoundingClientRect(),f={p:n,x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,t:""};
+        rd.fields.push(f);mkField(f,ov).focus();
+      };
+      box.appendChild(el);rd.obs.observe(el);
+    }
+  }catch(e){if(tok===rdTok)$("#rd-pages").innerHTML='<p class="empty">Gagal membuka file. Tutup lalu coba lagi.</p>'}
+}
+function doClose(){
+  rdTok++;if(rd&&rd.obs)rd.obs.disconnect();rd=null;
+  $("#reader").classList.add("hidden");$("#rd-pages").innerHTML="";document.body.style.overflow="";
+}
+$("#rd-x").onclick=()=>{if(history.state&&history.state.rd)history.back();else doClose()};
+addEventListener("popstate",()=>{if(!$("#reader").classList.contains("hidden"))doClose()});
+$("#rd-fill").onclick=()=>setFill(!$("#reader").classList.contains("fill"));
+$("#rd-clear").onclick=()=>{if(!rd)return;if(confirm("Hapus semua isian di file ini?")){rd.fields=[];saveF();document.querySelectorAll("#rd-pages .fld").forEach(x=>x.remove())}};
 boot();
 </script>
 </body>
