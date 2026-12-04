@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perpustakaan Dongeng Anak</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf6fb;--ink:#17324a;--muted:#5a7388;--card:#fff;--sun:#ffc83d;--leaf:#2f9e6b;--sky:#2b8fd6;--line:#cfe5f1;--red:#c0392b}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh}
+h1,h2,.btn{font-family:'Baloo 2',Nunito,sans-serif}
+header{padding:26px 20px 6px;text-align:center}
+h1{font-size:clamp(1.8rem,6vw,2.6rem);margin:0;line-height:1.1;font-weight:800}
+.sub{color:var(--muted);margin:8px auto 0;max-width:36ch}
+main{max-width:980px;margin:0 auto;padding:16px 16px 56px}
+.box{max-width:380px;margin:28px auto;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px}
+.box h2{margin:0 0 4px}
+.box input,.bar input{width:100%;font:inherit;padding:11px 14px;border:2px solid var(--line);border-radius:14px;margin-top:10px}
+input:focus,.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.err{color:var(--red);min-height:1.4em;margin:8px 0 4px;font-size:.95rem}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--sun);color:var(--ink);font-weight:800;font-size:1.02rem;padding:9px 20px;border-radius:999px;text-decoration:none}
+.btn.alt{background:var(--leaf);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:#fff;border:2px solid var(--line)}
+.btn.full{width:100%;margin-top:6px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs .btn{flex:1;background:#fff;border:2px solid var(--line)}.tabs .btn.on{background:var(--sun);border-color:var(--sun)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:980px;margin:0 auto;padding:10px 16px 0}
+.top span{color:var(--muted)}
+.bar{margin:6px 0 16px}.bar input{margin:0;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.card{background:var(--card);border-radius:20px;overflow:hidden;border:2px solid var(--line);display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#dfeef6}
+.body{padding:12px 14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h2{font-size:1.12rem;margin:0;line-height:1.2}.moral{margin:0;color:var(--muted);font-size:.92rem;flex:1}
+.meta{font-size:.85rem;color:var(--muted)}.actions{display:flex;gap:8px;margin-top:8px}.actions .btn{padding:8px 15px;font-size:.95rem}
+.row{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.row b{display:block}.row small{color:var(--muted)}.row .actions{margin:0}
+.card.lock img{filter:grayscale(1);opacity:.5}.sel{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.empty{text-align:center;color:var(--muted);padding:22px 0}
+.hidden{display:none!important}
+h2.sec{margin:24px 0 10px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px}
+@media (max-width:420px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.body{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Perpustakaan Dongeng Anak</h1>
+  <p class="sub">Cerita bergambar dengan pesan baik, siap dibaca bersama si kecil.</p>
+</header>
+<div id="top" class="top hidden"><span id="hi"></span><button id="out" class="btn ghost">Keluar</button></div>
+
+<main>
+  <section id="auth" class="box hidden">
+    <div class="tabs"><button class="btn on" id="t-masuk">Masuk</button><button class="btn" id="t-daftar">Daftar</button></div>
+    <div id="f-daftar" class="hidden">
+      <input id="nama" placeholder="Nama lengkap" autocomplete="name">
+      <input id="wanum" placeholder="Nomor WhatsApp" inputmode="tel" autocomplete="tel">
+    </div>
+    <input id="email" type="email" placeholder="Email" autocomplete="email">
+    <input id="pass" type="password" placeholder="Kata sandi (min. 6 karakter)" autocomplete="current-password">
+    <p id="err" class="err" role="alert"></p>
+    <button id="go" class="btn full">Masuk</button>
+  </section>
+
+  <section id="wait" class="box hidden" style="text-align:center">
+    <h2>Menunggu persetujuan</h2>
+    <p id="waitmsg"></p>
+    <a id="wa" class="btn alt full" target="_blank" rel="noopener">Hubungi penjual di WhatsApp</a>
+    <button id="cek" class="btn ghost full">Cek lagi</button>
+  </section>
+
+  <section id="lib" class="hidden">
+    <div id="tabs2" class="tabs"><button class="btn on" id="tb-buku">Dongeng</button><button class="btn hidden" id="tb-admin">Anggota</button></div>
+    <div id="pane-buku">
+      <div class="bar"><input id="q" type="search" placeholder="Cari judul atau pesan" aria-label="Cari dongeng"></div>
+      <div id="lib-list"></div>
+      <p id="empty" class="empty hidden">Tidak ada yang cocok. Coba kata lain.</p>
+    </div>
+    <div id="pane-admin" class="hidden">
+      <h2 class="sec" style="margin-top:4px">Menunggu persetujuan</h2><div id="pending"></div>
+      <h2 class="sec">Anggota aktif</h2><div id="active"></div>
+    </div>
+  </section>
+</main>
+<footer>Cerita oleh indrisarchive. Hanya untuk anggota.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const BUCKET="dongeng";
+let me=null,books=[],covers={},mode="masuk";
+
+function view(n){["auth","wait","lib"].forEach(v=>$("#"+v).classList.toggle("hidden",v!==n));$("#top").classList.toggle("hidden",n==="auth")}
+function setMode(m){mode=m;$("#t-masuk").classList.toggle("on",m==="masuk");$("#t-daftar").classList.toggle("on",m==="daftar");
+  $("#f-daftar").classList.toggle("hidden",m!=="daftar");$("#go").textContent=m==="daftar"?"Daftar":"Masuk";$("#err").textContent="";
+  $("#pass").autocomplete=m==="daftar"?"new-password":"current-password"}
+function waNum(n){n=String(n||"").replace(/\D/g,"");return n.startsWith("0")?"62"+n.slice(1):n}
+
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return view("auth");
+  const {data,error}=await sb.from("profiles").select("*").eq("id",session.user.id).single();
+  if(error||!data){await sb.auth.signOut();return view("auth")}
+  me=data;$("#hi").textContent="Halo, "+me.nama+(me.is_admin?" · Admin":me.paket?" · "+pname(me.paket):"");
+  if(me.status!=="approved"){
+    $("#waitmsg").textContent=me.status==="rejected"?"Akunmu belum disetujui. Hubungi penjual lewat WhatsApp.":"Pendaftaran sudah masuk. Kabari penjual supaya akunmu segera disetujui.";
+    $("#wa").href="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" sudah daftar di Perpustakaan Dongeng. Mohon disetujui ya.");
+    return view("wait")}
+  $("#tb-admin").classList.toggle("hidden",!me.is_admin);
+  view("lib");tab("buku");await loadBooks();
+}
+async function submitAuth(){
+  const email=$("#email").value.trim(),pass=$("#pass").value,err=$("#err");err.textContent="";
+  if(!email||!pass)return err.textContent="Isi email dan kata sandi.";
+  if(mode==="daftar"){
+    const nama=$("#nama").value.trim();
+    if(!nama)return err.textContent="Isi nama lengkap dulu.";
+    if(pass.length<6)return err.textContent="Kata sandi minimal 6 karakter.";
+    const {error}=await sb.auth.signUp({email,password:pass,options:{data:{nama,wa:$("#wanum").value.trim()}}});
+    if(error)return err.textContent="Gagal daftar: "+error.message;
+  }else{
+    const {error}=await sb.auth.signInWithPassword({email,password:pass});
+    if(error)return err.textContent="Email atau kata sandi salah.";
+  }
+  boot();
+}
+function tab(t){$("#pane-buku").classList.toggle("hidden",t!=="buku");$("#pane-admin").classList.toggle("hidden",t!=="admin");
+  $("#tb-buku").classList.toggle("on",t==="buku");$("#tb-admin").classList.toggle("on",t==="admin");if(t==="admin")loadMembers()}
+
+async function loadBooks(){
+  const {data}=await sb.from("buku").select("*").order("urut");books=data||[];
+  const paths=books.map(b=>b.cover_path).filter(Boolean);
+  if(paths.length){const {data:s}=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);(s||[]).forEach(x=>covers[x.path]=x.signedUrl)}
+  render();
+}
+const LV={A:1,B:2,C:3},KEY=["","A","B","C"];
+const myLv=()=>me?(me.is_admin?3:me.status==="approved"?(LV[me.paket]||0):0):0;
+const pname=k=>(typeof PAKET!=="undefined"&&PAKET[k])||("Paket "+k);
+function card(b){
+  const lock=b.level>myLv(),cv=covers[b.cover_path]||"";
+  const act=lock?`<button class="btn ghost" data-a="upgrade" data-id="${esc(b.id)}">Terkunci · ${esc(pname(KEY[b.level]))}</button>`
+    :(!b.file_path&&b.link_url?`<button class="btn" data-a="link" data-id="${esc(b.id)}">Buka</button>`
+    :`<button class="btn" data-a="baca" data-id="${esc(b.id)}">Baca</button><button class="btn alt" data-a="unduh" data-id="${esc(b.id)}">Unduh</button>`);
+  return `<article class="card${lock?" lock":""}"><img src="${cv}" alt="Sampul ${esc(b.judul)}"><div class="body"><h2>${esc(b.judul)}</h2><p class="moral">${esc(b.pesan)}</p>${b.halaman?`<span class="meta">${b.halaman} halaman</span>`:""}<div class="actions">${act}</div></div></article>`}
+function render(){
+  const q=$("#q").value.trim().toLowerCase();
+  const list=books.filter(b=>!q||(b.judul+" "+(b.pesan||"")).toLowerCase().includes(q));
+  const cats=[...new Set(list.map(b=>b.kategori||"Lainnya"))];
+  $("#lib-list").innerHTML=cats.map(c=>`<h2 class="sec">${esc(c)}</h2><div class="grid">${list.filter(b=>(b.kategori||"Lainnya")===c).map(card).join("")}</div>`).join("");
+  $("#empty").classList.toggle("hidden",list.length>0);
+}
+
+const sel=(id,cur)=>`<select class="sel" id="pk-${id}" data-p="${id}">${["A","B","C"].map(k=>`<option value="${k}"${cur===k?" selected":""}>${esc(pname(k))}</option>`).join("")}</select>`;
+async function loadMembers(){
+  const {data}=await sb.from("profiles").select("*").eq("is_admin",false).order("created_at",{ascending:false});
+  const row=(p,btns)=>`<div class="row"><div><b>${esc(p.nama)}</b><small>${esc(p.email)}${p.wa?" · "+esc(p.wa):""}</small></div><div class="actions">${p.wa?`<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${waNum(p.wa)}">WA</a>`:""}${btns}</div></div>`;
+  const L=data||[],pend=L.filter(p=>p.status!=="approved"),act=L.filter(p=>p.status==="approved");
+  $("#pending").innerHTML=pend.map(p=>row(p,sel(p.id,"A")+`<button class="btn alt" data-a="setuju" data-id="${p.id}">Setujui</button>`+(p.status==="pending"?`<button class="btn red" data-a="tolak" data-id="${p.id}">Tolak</button>`:""))).join("")||'<p class="empty">Belum ada pendaftar baru.</p>';
+  $("#active").innerHTML=act.map(p=>row(p,sel(p.id,p.paket)+`<button class="btn red" data-a="cabut" data-id="${p.id}">Cabut akses</button>`)).join("")||'<p class="empty">Belum ada anggota aktif.</p>';
+}
+async function setStatus(id,fields){
+  const {error}=await sb.from("profiles").update(fields).eq("id",id);
+  if(error)alert("Gagal mengubah data anggota.");loadMembers();
+}
+
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,id=t.dataset.id;
+  const b=books.find(x=>x.id===id);
+  if(a==="upgrade"){const need=pname(KEY[b.level]);
+    return window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" mau upgrade ke "+need+" supaya bisa buka \""+b.judul+"\"."),"_blank")}
+  if(a==="link")return window.open(b.link_url,"_blank","noopener");
+  if(a==="baca"||a==="unduh"){
+    const w=a==="baca"?window.open("","_blank"):null;
+    const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(b.file_path,600,a==="unduh"?{download:b.judul+".pdf"}:undefined);
+    if(error){if(w)w.close();return alert("Gagal membuka file. Coba lagi.")}
+    if(w)w.location=data.signedUrl;else location.href=data.signedUrl;
+  }
+  if(a==="setuju")setStatus(id,{status:"approved",paket:$("#pk-"+id).value});
+  if(a==="tolak"||a==="cabut")setStatus(id,{status:"rejected"});
+});
+document.addEventListener("change",e=>{const t=e.target.closest("select[data-p]");
+  if(t&&t.closest("#active"))setStatus(t.dataset.p,{paket:t.value})});
+$("#t-masuk").onclick=()=>setMode("masuk");$("#t-daftar").onclick=()=>setMode("daftar");
+$("#go").onclick=submitAuth;$("#pass").onkeydown=e=>{if(e.key==="Enter")submitAuth()};
+$("#q").oninput=render;$("#cek").onclick=boot;
+$("#tb-buku").onclick=()=>tab("buku");$("#tb-admin").onclick=()=>tab("admin");
+$("#out").onclick=async()=>{await sb.auth.signOut();me=null;view("auth")};
+boot();
+</script>
+</body>
+</html>
