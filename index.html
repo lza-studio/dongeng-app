@@ -3,83 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#2b8fd6">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <title>Perpustakaan Dongeng Anak</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff8e8;--ink:#17324a;--muted:#62788c;--card:#fff;--sun:#ffc83d;--sun2:#ffb100;--leaf:#2f9e6b;--leaf2:#23805a;--sky:#2b8fd6;--line:#e3eef5;--red:#c0392b;--shadow:0 6px 18px rgba(23,50,74,.10)}
+:root{--bg:#eaf6fb;--ink:#17324a;--muted:#5a7388;--card:#fff;--sun:#ffc83d;--leaf:#2f9e6b;--sky:#2b8fd6;--line:#cfe5f1;--red:#c0392b}
 *{box-sizing:border-box}html,body{margin:0}
-body{font-family:Nunito,system-ui,sans-serif;background:linear-gradient(180deg,#d9f0fb 0,#eaf8f4 260px,#fff8e8 520px) fixed;color:var(--ink);line-height:1.5;min-height:100vh}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh}
 h1,h2,.btn{font-family:'Baloo 2',Nunito,sans-serif}
-header{position:relative;overflow:hidden;padding:30px 20px 34px;text-align:center;background:linear-gradient(135deg,#2b8fd6,#4cc3a6);color:#fff;border-radius:0 0 36px 36px;box-shadow:0 8px 22px rgba(43,143,214,.28)}
-header:before,header:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
-header:before{width:170px;height:170px;left:-50px;top:-60px}header:after{width:130px;height:130px;right:-30px;bottom:-50px}
-.hero-ico{font-size:2rem;letter-spacing:.35rem;margin-bottom:2px;position:relative}
-h1{font-size:clamp(1.8rem,6vw,2.7rem);margin:0;line-height:1.1;font-weight:800;position:relative;text-shadow:0 2px 0 rgba(0,0,0,.12)}
-.sub{color:#eafaff;margin:10px auto 0;max-width:36ch;position:relative;font-weight:700}
-main{max-width:980px;margin:0 auto;padding:18px 16px 56px}
-.box{max-width:380px;margin:28px auto;background:var(--card);border:0;border-radius:26px;padding:24px;box-shadow:var(--shadow)}
+header{padding:26px 20px 6px;text-align:center}
+h1{font-size:clamp(1.8rem,6vw,2.6rem);margin:0;line-height:1.1;font-weight:800}
+.sub{color:var(--muted);margin:8px auto 0;max-width:36ch}
+main{max-width:980px;margin:0 auto;padding:16px 16px 56px}
+.box{max-width:380px;margin:28px auto;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px}
 .box h2{margin:0 0 4px}
-.box input,.bar input{width:100%;font:inherit;padding:12px 16px;border:2px solid var(--line);border-radius:16px;margin-top:10px;background:#fbfdff}
+.box input,.bar input{width:100%;font:inherit;padding:11px 14px;border:2px solid var(--line);border-radius:14px;margin-top:10px}
 input:focus,.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .err{color:var(--red);min-height:1.4em;margin:8px 0 4px;font-size:.95rem}
-.btn{display:inline-block;border:0;cursor:pointer;background:var(--sun);color:var(--ink);font-weight:800;font-size:1.02rem;padding:9px 20px;border-radius:999px;text-decoration:none;box-shadow:0 3px 0 var(--sun2);transition:transform .12s,box-shadow .12s}
-.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sun2)}
-.btn.alt{background:var(--leaf);color:#fff;box-shadow:0 3px 0 var(--leaf2)}.btn.alt:active{box-shadow:0 1px 0 var(--leaf2)}
-.btn.red{background:var(--red);color:#fff;box-shadow:0 3px 0 #962d22}.btn.ghost{background:#fff;border:2px solid var(--line);box-shadow:none}
-.btn.full{width:100%;margin-top:8px}
-.tabs{display:flex;gap:8px;margin-bottom:16px;background:#fff;padding:6px;border-radius:999px;box-shadow:var(--shadow)}
-.tabs .btn{flex:1;background:transparent;border:0;box-shadow:none;color:var(--muted)}.tabs .btn.on{background:var(--sun);color:var(--ink);box-shadow:0 3px 0 var(--sun2)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:980px;margin:14px auto 0;padding:0 16px}
-.top span{color:var(--ink);font-weight:700;background:#fff;padding:7px 14px;border-radius:999px;box-shadow:var(--shadow);font-size:.95rem}
-.bar{margin:6px 0 18px}.bar input{margin:0;border-radius:999px;box-shadow:var(--shadow);border-color:#fff;padding:13px 20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}
-.card{background:var(--card);border-radius:26px;overflow:hidden;border:0;box-shadow:var(--shadow);display:flex;flex-direction:column;padding:10px;transition:transform .18s,box-shadow .18s}
-.card:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(23,50,74,.16)}
-.card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#dfeef6;border-radius:18px}
-.body{padding:12px 6px 8px;display:flex;flex-direction:column;gap:6px;flex:1}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--sun);color:var(--ink);font-weight:800;font-size:1.02rem;padding:9px 20px;border-radius:999px;text-decoration:none}
+.btn.alt{background:var(--leaf);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:#fff;border:2px solid var(--line)}
+.btn.full{width:100%;margin-top:6px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs .btn{flex:1;background:#fff;border:2px solid var(--line)}.tabs .btn.on{background:var(--sun);border-color:var(--sun)}
+#tabs2{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 6px}#tabs2::-webkit-scrollbar{display:none}#tabs2 .btn{flex:0 0 auto;white-space:nowrap;padding:9px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:980px;margin:0 auto;padding:10px 16px 0}
+.top span{color:var(--muted)}
+.bar{margin:6px 0 16px}.bar input{margin:0;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.card{background:var(--card);border-radius:20px;overflow:hidden;border:2px solid var(--line);display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#dfeef6}
+.body{padding:12px 14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card h2{font-size:1.12rem;margin:0;line-height:1.2}.moral{margin:0;color:var(--muted);font-size:.92rem;flex:1}
-.meta{font-size:.8rem;color:var(--sky);font-weight:700;background:#eaf5fd;align-self:flex-start;padding:2px 10px;border-radius:999px}
-.actions{display:flex;gap:8px;margin-top:8px}.actions .btn{padding:8px 16px;font-size:.95rem}
-.row{background:#fff;border:0;box-shadow:var(--shadow);border-radius:20px;padding:14px 16px;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.meta{font-size:.85rem;color:var(--muted)}.actions{display:flex;gap:8px;margin-top:8px}.actions .btn{padding:8px 15px;font-size:.95rem}
+.row{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .row b{display:block}.row small{color:var(--muted)}.row .actions{margin:0}
 .card.lock img{filter:grayscale(1);opacity:.5}.sel{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:#fff}
 .empty{text-align:center;color:var(--muted);padding:22px 0}
 .hidden{display:none!important}
-h2.sec{margin:28px 0 12px;display:flex;align-items:center;gap:10px;font-size:1.4rem}
-h2.sec:before{content:"";width:8px;height:26px;border-radius:6px;background:linear-gradient(var(--sun),var(--leaf))}
+h2.sec{margin:24px 0 10px}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px}
-@media (max-width:420px){header{padding:24px 16px 28px;border-radius:0 0 28px 28px}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.card{padding:8px;border-radius:22px}.card img{border-radius:15px}.body{padding:10px 4px 6px}.actions .btn{padding:7px 13px}}
-
-/* tulisan berwarna ala sampul buku */
-h1{font-size:clamp(2rem,8vw,3.2rem);letter-spacing:.5px;text-shadow:none}
-h1 .w{display:inline-block;margin:0 .14em}
-h1 span span,h1 .w span{display:inline-block;-webkit-text-stroke:7px #17324a;paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(0,0,0,.22))}
-h1 .c0{color:#ffd23f}h1 .c1{color:#fff}h1 .c2{color:#ff8fb1}h1 .c3{color:#a6ec62}h1 .c4{color:#7fdcff}h1 .c5{color:#ffa94d}
-h1 .c0,h1 .c2,h1 .c4{transform:rotate(-3deg)}h1 .c1,h1 .c3,h1 .c5{transform:rotate(3deg)}
-.sub{color:#fff;font-weight:800;font-size:1.05rem;text-shadow:0 2px 0 rgba(0,0,0,.2)}
-h2.sec{font-size:1.7rem;font-weight:800;-webkit-text-stroke:5px #fff;paint-order:stroke fill;color:#e63946;text-shadow:0 3px 0 rgba(23,50,74,.18)}
-h2.sec:nth-of-type(4n+2){color:#2b8fd6}h2.sec:nth-of-type(4n+3){color:#2f9e6b}h2.sec:nth-of-type(4n+4){color:#8e44ad}
-.card h2{font-size:1.2rem;font-weight:800;-webkit-text-stroke:3px #fff;paint-order:stroke fill;color:#e63946;text-shadow:0 2px 0 rgba(23,50,74,.15)}
-.grid .card:nth-child(5n+2) h2{color:#2b8fd6}.grid .card:nth-child(5n+3) h2{color:#2f9e6b}
-.grid .card:nth-child(5n+4) h2{color:#8e44ad}.grid .card:nth-child(5n+5) h2{color:#f08a00}
-.moral{color:#3f5a70;font-weight:700}
-.box h2{color:#2b8fd6;font-weight:800}
-
-/* header gambar + pasang aplikasi */
-header.hero{padding:12px 12px 0;background:none;box-shadow:none;border-radius:0;overflow:visible;max-width:980px;margin:0 auto}
-header.hero:before,header.hero:after{display:none}
-header.hero img{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 8px 22px rgba(43,143,214,.28)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.center{text-align:center;margin-top:14px}
+@media (max-width:420px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.body{padding:10px}}
 </style>
 </head>
 <body>
-<header class="hero"><img src="banner.jpg" alt="Perpustakaan Dongeng Anak. Cerita bergambar dengan pesan baik, siap dibaca bersama si kecil."><h1 class="sr">Perpustakaan Dongeng Anak</h1></header>
-<div class="center"><button id="pwa" class="btn alt hidden">📲 Pasang aplikasi di HP</button></div>
+<header>
+  <h1>Perpustakaan Dongeng Anak</h1>
+  <p class="sub">Cerita bergambar dengan pesan baik, siap dibaca bersama si kecil.</p>
+</header>
 <div id="top" class="top hidden"><span id="hi"></span><button id="out" class="btn ghost">Keluar</button></div>
 
 <main>
@@ -103,7 +72,7 @@ header.hero img{display:block;width:100%;height:auto;border-radius:24px;box-shad
   </section>
 
   <section id="lib" class="hidden">
-    <div id="tabs2" class="tabs"><button class="btn on" id="tb-buku">Dongeng</button><button class="btn hidden" id="tb-admin">Anggota</button></div>
+    <div id="tabs2" class="tabs"><div id="cats" style="display:contents"></div><button class="btn hidden" id="tb-admin">Anggota</button></div>
     <div id="pane-buku">
       <div class="bar"><input id="q" type="search" placeholder="Cari judul atau pesan" aria-label="Cari dongeng"></div>
       <div id="lib-list"></div>
@@ -143,7 +112,7 @@ async function boot(){
     $("#wa").href="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" sudah daftar di Perpustakaan Dongeng. Mohon disetujui ya.");
     return view("wait")}
   $("#tb-admin").classList.toggle("hidden",!me.is_admin);
-  view("lib");tab("buku");await loadBooks();
+  view("lib");await loadBooks();
 }
 async function submitAuth(){
   const email=$("#email").value.trim(),pass=$("#pass").value,err=$("#err");err.textContent="";
@@ -160,14 +129,27 @@ async function submitAuth(){
   }
   boot();
 }
-function tab(t){$("#pane-buku").classList.toggle("hidden",t!=="buku");$("#pane-admin").classList.toggle("hidden",t!=="admin");
-  $("#tb-buku").classList.toggle("on",t==="buku");$("#tb-admin").classList.toggle("on",t==="admin");if(t==="admin")loadMembers()}
+let cur=null,inAdmin=false;
+const CATORDER=["Dongeng","Coding","Matematika","Agama Islam","Teka-Teki Silang"],CATLABEL={"Teka-Teki Silang":"Teka-Teki"};
+const catOf=b=>b.kategori||"Lainnya";
+function catList(){const all=[...new Set(books.map(catOf))];
+  return [...CATORDER.filter(c=>all.includes(c)),...all.filter(c=>!CATORDER.includes(c))]}
+function renderTabs(){
+  $("#cats").innerHTML=catList().map(c=>`<button class="btn${!inAdmin&&c===cur?" on":""}" data-c="${esc(c)}">${esc(CATLABEL[c]||c)}</button>`).join("");
+  $("#tb-admin").classList.toggle("on",inAdmin);
+  const on=$("#tabs2 .on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"});
+}
+function tab(c){
+  inAdmin=c==="admin";if(!inAdmin)cur=c;
+  $("#pane-buku").classList.toggle("hidden",inAdmin);$("#pane-admin").classList.toggle("hidden",!inAdmin);
+  renderTabs();if(inAdmin)loadMembers();else render();
+}
 
 async function loadBooks(){
   const {data}=await sb.from("buku").select("*").order("urut");books=data||[];
   const paths=books.map(b=>b.cover_path).filter(Boolean);
   if(paths.length){const {data:s}=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);(s||[]).forEach(x=>covers[x.path]=x.signedUrl)}
-  render();
+  const cl=catList();tab(cl.includes(cur)?cur:(cl[0]||null));
 }
 const LV={A:1,B:2,C:3},KEY=["","A","B","C"];
 const myLv=()=>me?(me.is_admin?3:me.status==="approved"?(LV[me.paket]||0):0):0;
@@ -180,10 +162,16 @@ function card(b){
   return `<article class="card${lock?" lock":""}"><img src="${cv}" alt="Sampul ${esc(b.judul)}"><div class="body"><h2>${esc(b.judul)}</h2><p class="moral">${esc(b.pesan)}</p>${b.halaman?`<span class="meta">${b.halaman} halaman</span>`:""}<div class="actions">${act}</div></div></article>`}
 function render(){
   const q=$("#q").value.trim().toLowerCase();
-  const list=books.filter(b=>!q||(b.judul+" "+(b.pesan||"")).toLowerCase().includes(q));
-  const cats=[...new Set(list.map(b=>b.kategori||"Lainnya"))];
-  $("#lib-list").innerHTML=cats.map(c=>`<h2 class="sec">${esc(c)}</h2><div class="grid">${list.filter(b=>(b.kategori||"Lainnya")===c).map(card).join("")}</div>`).join("");
-  $("#empty").classList.toggle("hidden",list.length>0);
+  let html="",n=0;
+  if(q){
+    const list=books.filter(b=>(b.judul+" "+(b.pesan||"")).toLowerCase().includes(q));n=list.length;
+    html=[...new Set(list.map(catOf))].map(c=>`<h2 class="sec">${esc(c)}</h2><div class="grid">${list.filter(b=>catOf(b)===c).map(card).join("")}</div>`).join("");
+  }else{
+    const list=books.filter(b=>catOf(b)===cur);n=list.length;
+    html=n?`<div class="grid">${list.map(card).join("")}</div>`:"";
+  }
+  $("#lib-list").innerHTML=html;
+  $("#empty").classList.toggle("hidden",n>0);
 }
 
 const sel=(id,cur)=>`<select class="sel" id="pk-${id}" data-p="${id}">${["A","B","C"].map(k=>`<option value="${k}"${cur===k?" selected":""}>${esc(pname(k))}</option>`).join("")}</select>`;
@@ -200,6 +188,7 @@ async function setStatus(id,fields){
 }
 
 document.addEventListener("click",async e=>{
+  const ct=e.target.closest("[data-c]");if(ct){$("#q").value="";return tab(ct.dataset.c)}
   const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,id=t.dataset.id;
   const b=books.find(x=>x.id===id);
   if(a==="upgrade"){const need=pname(KEY[b.level]);
@@ -219,17 +208,9 @@ document.addEventListener("change",e=>{const t=e.target.closest("select[data-p]"
 $("#t-masuk").onclick=()=>setMode("masuk");$("#t-daftar").onclick=()=>setMode("daftar");
 $("#go").onclick=submitAuth;$("#pass").onkeydown=e=>{if(e.key==="Enter")submitAuth()};
 $("#q").oninput=render;$("#cek").onclick=boot;
-$("#tb-buku").onclick=()=>tab("buku");$("#tb-admin").onclick=()=>tab("admin");
+$("#tb-admin").onclick=()=>tab("admin");
 $("#out").onclick=async()=>{await sb.auth.signOut();me=null;view("auth")};
 boot();
-</script>
-
-<script>
-if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
-let dp=null;const pb=document.getElementById('pwa');
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;pb.classList.remove('hidden')});
-pb.addEventListener('click',async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;pb.classList.add('hidden')});
-addEventListener('appinstalled',()=>pb.classList.add('hidden'));
 </script>
 </body>
 </html>
