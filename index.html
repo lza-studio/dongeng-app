@@ -74,6 +74,12 @@ input:focus,.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .ck{display:flex;align-items:center;gap:5px;font-size:.92rem}.ck input{width:auto;margin:0}
 .cks .hint{color:var(--muted);font-size:.85rem}
 .row[data-pk="C"] .cks{display:none}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.pk button{font:inherit;min-width:0;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 4px;cursor:pointer;text-align:center;color:var(--ink)}
+.pk b{display:block;font-family:'Baloo 2',Nunito,sans-serif;line-height:1.2}
+.pk .rp{display:block;font-weight:800;font-size:.9rem;white-space:nowrap;color:var(--leaf)}
+.pk small{display:block;color:var(--muted);font-size:.78rem;line-height:1.25;margin-top:2px}
+.pk button:active{border-color:var(--sun);background:#fffbea}
 .hidden{display:none!important}
 h2.sec{margin:24px 0 10px}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px}
@@ -113,7 +119,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
   </section>
 
   <section id="lib" class="hidden">
-    <div id="notice" class="notice hidden"><p><b>Kamu sudah terdaftar, tapi belum punya paket.</b><br>Lihat-lihat dulu isinya. Untuk membaca file, beli paket dulu ke admin. Setelah dibayar, admin akan membuka aksesmu.<br><small>Paket A: pilih 2 kategori &middot; Paket B: pilih 3 kategori &middot; Paket C: semua kategori.</small></p><div class="actions"><a id="wa2" class="btn alt" target="_blank" rel="noopener">Beli paket via WhatsApp</a><button id="cek2" class="btn ghost">Sudah dibuka? Cek akses</button></div></div>
+    <div id="notice" class="notice hidden"><p><b>Kamu sudah terdaftar, tapi belum punya paket.</b><br>Lihat-lihat dulu isinya. Untuk membaca file, pilih paket di bawah (sekali bayar). Setelah dibayar, admin akan membuka aksesmu.</p><div id="paket" class="pk"></div><div class="actions"><a id="wa2" class="btn ghost" target="_blank" rel="noopener">Tanya admin via WhatsApp</a><button id="cek2" class="btn ghost">Sudah dibuka? Cek akses</button></div></div>
     <div id="tabs2" class="tabs"><div id="cats" style="display:contents"></div><button class="btn hidden" id="tb-admin">Anggota</button></div>
     <div id="pane-buku">
       <div class="bar"><input id="q" type="search" placeholder="Cari judul atau pesan" aria-label="Cari dongeng"></div>
@@ -167,7 +173,8 @@ async function boot(){
   me=data;$("#hi").textContent="Halo, "+me.nama+(me.is_admin?" · Admin":me.paket&&me.status==="approved"?" · "+pname(me.paket):" · Belum ada paket");
   const ok=me.is_admin||me.status==="approved";
   $("#notice").classList.toggle("hidden",ok);
-  $("#wa2").href="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" sudah daftar di Perpustakaan Dongeng. Saya mau beli paket.");
+  $("#paket").innerHTML=["A","B","C"].map(k=>`<button data-a="paket" data-k="${k}"><b>${esc(pname(k))}</b><span class="rp">${rp(HARGA[k])}</span><small>${DETAIL[k]}</small></button>`).join("");
+  $("#wa2").href="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" sudah daftar di Perpustakaan Dongeng. Saya mau tanya soal paket.");
   $("#tb-admin").classList.toggle("hidden",!me.is_admin);
   view("lib");await loadBooks();
 }
@@ -207,6 +214,8 @@ async function loadBooks(){
   const cl=catList();tab(cl.includes(cur)?cur:(cl[0]||null));
 }
 const LIM={A:2,B:3};
+const HARGA={A:80000,B:100000,C:150000},DETAIL={A:"Pilih 2 kategori",B:"Pilih 3 kategori",C:"Semua kategori"};
+const rp=n=>"Rp "+n.toLocaleString("id-ID");
 const member=()=>!!me&&(me.is_admin||me.status==="approved");
 const full=()=>!!me&&(me.is_admin||(me.status==="approved"&&me.paket==="C"));
 const hasCat=c=>full()||(member()&&Array.isArray(me.kategori_akses)&&me.kategori_akses.includes(c));
@@ -288,6 +297,7 @@ async function setStatus(id,fields){
 document.addEventListener("click",async e=>{
   const ct=e.target.closest("[data-c]");if(ct){$("#q").value="";return tab(ct.dataset.c)}
   const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,id=t.dataset.id;
+  if(a==="paket"){const k=t.dataset.k;return window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" sudah daftar di Perpustakaan Dongeng. Saya mau beli "+pname(k)+" ("+rp(HARGA[k])+", "+DETAIL[k].toLowerCase()+")."),"_blank")}
   const b=books.find(x=>x.id===id);
   if(a==="beli")return window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" sudah daftar. Saya mau beli paket untuk membuka \""+b.judul+"\" dan isi lainnya."),"_blank");
   if(a==="upgrade")return window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" mau menambah paket supaya bisa buka kategori "+catOf(b)+" (\""+b.judul+"\")."),"_blank");
