@@ -1,7 +1,7 @@
 {
- "name": "Perpustakaan Dongeng Anak",
- "short_name": "Dongeng Anak",
- "description": "Cerita bergambar dengan pesan baik, siap dibaca bersama si kecil.",
+ "name": "Worksheet Anak + Coding",
+ "short_name": "Worksheet + Coding",
+ "description": "Dongeng, worksheet, dan belajar coding untuk si kecil.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
