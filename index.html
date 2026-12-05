@@ -65,6 +65,15 @@ input:focus,.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 #reader.fill .ov{pointer-events:auto;cursor:text}
 .fld{position:absolute;transform:translate(-50%,-50%);width:14%;border:0;background:transparent;text-align:center;font:700 5cqw 'Baloo 2',Nunito,sans-serif;color:#0b3d91;padding:0;margin:0;outline:none;pointer-events:none;border-radius:8px}
 #reader.fill .fld{pointer-events:auto;background:rgba(43,143,214,.12)}
+.rd-tools{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.rd-tools::-webkit-scrollbar{display:none}
+.rd-tools .btn{flex:0 0 auto;padding:6px 12px;font-size:.88rem}
+.sw{display:flex;gap:6px;flex:0 0 auto}.swt{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);padding:0;cursor:pointer}.swt.on{box-shadow:0 0 0 3px var(--ink)}
+.dr{pointer-events:none}
+#reader.warna:not(.gulir) .dr{pointer-events:auto;touch-action:none;cursor:crosshair}
+.cks{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.ck{display:flex;align-items:center;gap:5px;font-size:.92rem}.ck input{width:auto;margin:0}
+.cks .hint{color:var(--muted);font-size:.85rem}
+.row[data-pk="C"] .cks{display:none}
 .hidden{display:none!important}
 h2.sec{margin:24px 0 10px}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px}
@@ -104,7 +113,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
   </section>
 
   <section id="lib" class="hidden">
-    <div id="notice" class="notice hidden"><p><b>Kamu sudah terdaftar, tapi belum punya paket.</b><br>Lihat-lihat dulu isinya. Untuk baca atau unduh file, beli paket dulu ke admin. Setelah dibayar, admin akan membuka aksesmu.</p><div class="actions"><a id="wa2" class="btn alt" target="_blank" rel="noopener">Beli paket via WhatsApp</a><button id="cek2" class="btn ghost">Sudah dibuka? Cek akses</button></div></div>
+    <div id="notice" class="notice hidden"><p><b>Kamu sudah terdaftar, tapi belum punya paket.</b><br>Lihat-lihat dulu isinya. Untuk membaca file, beli paket dulu ke admin. Setelah dibayar, admin akan membuka aksesmu.<br><small>Paket A: pilih 2 kategori &middot; Paket B: pilih 3 kategori &middot; Paket C: semua kategori.</small></p><div class="actions"><a id="wa2" class="btn alt" target="_blank" rel="noopener">Beli paket via WhatsApp</a><button id="cek2" class="btn ghost">Sudah dibuka? Cek akses</button></div></div>
     <div id="tabs2" class="tabs"><div id="cats" style="display:contents"></div><button class="btn hidden" id="tb-admin">Anggota</button></div>
     <div id="pane-buku">
       <div class="bar"><input id="q" type="search" placeholder="Cari judul atau pesan" aria-label="Cari dongeng"></div>
@@ -120,8 +129,14 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
 <div id="reader" class="hidden">
   <div class="rd-head">
     <div class="rd-row"><button id="rd-x" class="btn ghost">Tutup</button><b id="rd-title"></b></div>
-    <div class="rd-row"><button id="rd-fill" class="btn">Isi pakai keyboard</button><button id="rd-clear" class="btn ghost">Hapus isian</button><button id="rd-dl" class="btn alt hidden">Unduh</button></div>
-    <p id="rd-hint" class="rd-hint hidden">Ketuk di lembar, lalu ketik jawabanmu. Isian tersimpan otomatis di HP ini.</p>
+    <div class="rd-row"><button id="rd-fill" class="btn">Isi keyboard</button><button id="rd-warna" class="btn">Mewarnai</button><button id="rd-clear" class="btn ghost">Hapus isian</button></div>
+    <div id="rd-tools" class="rd-tools hidden">
+      <div class="sw"><button class="swt" data-col="#e53935" style="background:#e53935" aria-label="Merah"></button><button class="swt" data-col="#fb8c00" style="background:#fb8c00" aria-label="Oranye"></button><button class="swt" data-col="#fdd835" style="background:#fdd835" aria-label="Kuning"></button><button class="swt" data-col="#43a047" style="background:#43a047" aria-label="Hijau"></button><button class="swt" data-col="#1e88e5" style="background:#1e88e5" aria-label="Biru"></button><button class="swt" data-col="#8e24aa" style="background:#8e24aa" aria-label="Ungu"></button><button class="swt" data-col="#ec407a" style="background:#ec407a" aria-label="Pink"></button><button class="swt" data-col="#6d4c41" style="background:#6d4c41" aria-label="Cokelat"></button><button class="swt" data-col="#212121" style="background:#212121" aria-label="Hitam"></button></div>
+      <button class="btn ghost" data-sz=".006">Tipis</button><button class="btn ghost" data-sz=".012">Sedang</button><button class="btn ghost" data-sz=".026">Tebal</button>
+      <button class="btn ghost" data-t="kuas">Kuas</button><button class="btn ghost" data-t="hapus">Penghapus</button><button class="btn ghost" data-t="gulir">Gulir</button>
+      <button id="t-undo" class="btn ghost">Batal</button><button id="t-clr" class="btn ghost">Hapus warna</button>
+    </div>
+    <p id="rd-hint" class="rd-hint hidden"></p>
   </div>
   <div id="rd-pages"></div>
 </div>
@@ -193,16 +208,17 @@ async function loadBooks(){
   if(paths.length){const {data:s}=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);(s||[]).forEach(x=>covers[x.path]=x.signedUrl)}
   const cl=catList();tab(cl.includes(cur)?cur:(cl[0]||null));
 }
-const LV={A:1,B:2,C:3},KEY=["","A","B","C"];
-const myLv=()=>me?(me.is_admin?3:me.status==="approved"?(LV[me.paket]||0):0):0;
-const canDl=()=>!!me&&(me.is_admin||(me.status==="approved"&&me.paket==="C"));
+const LIM={A:2,B:3};
+const member=()=>!!me&&(me.is_admin||me.status==="approved");
+const full=()=>!!me&&(me.is_admin||(me.status==="approved"&&me.paket==="C"));
+const hasCat=c=>full()||(member()&&Array.isArray(me.kategori_akses)&&me.kategori_akses.includes(c));
 const pname=k=>(typeof PAKET!=="undefined"&&PAKET[k])||("Paket "+k);
 function card(b){
-  const nm=myLv()===0,lock=b.level>myLv(),cv=covers[b.cover_path]||"";
+  const nm=!member(),lock=!hasCat(catOf(b)),cv=covers[b.cover_path]||"";
   const act=nm?`<button class="btn" data-a="beli" data-id="${esc(b.id)}">Beli paket ke admin</button>`
-    :lock?`<button class="btn ghost" data-a="upgrade" data-id="${esc(b.id)}">Terkunci · ${esc(pname(KEY[b.level]))}</button>`
+    :lock?`<button class="btn ghost" data-a="upgrade" data-id="${esc(b.id)}">Terkunci &middot; tambah paket</button>`
     :(!b.file_path&&b.link_url?`<button class="btn" data-a="link" data-id="${esc(b.id)}">Buka</button>`
-    :`<button class="btn" data-a="baca" data-id="${esc(b.id)}">Baca</button>${canDl()?`<button class="btn alt" data-a="unduh" data-id="${esc(b.id)}">Unduh</button>`:""}`);
+    :`<button class="btn" data-a="baca" data-id="${esc(b.id)}">Baca</button>`);
   return `<article class="card${lock&&!nm?" lock":""}"><img src="${cv}" alt="Sampul ${esc(b.judul)}"><div class="body"><h2>${esc(b.judul)}</h2><p class="moral">${esc(b.pesan)}</p>${b.halaman?`<span class="meta">${b.halaman} halaman</span>`:""}<div class="actions">${act}</div></div></article>`}
 function render(){
   const q=$("#q").value.trim().toLowerCase();
@@ -218,13 +234,14 @@ function render(){
   $("#empty").classList.toggle("hidden",n>0);
 }
 
-const sel=(id,cur)=>`<select class="sel" id="pk-${id}" data-p="${id}">${["A","B","C"].map(k=>`<option value="${k}"${cur===k?" selected":""}>${esc(pname(k))}</option>`).join("")}</select>`;
+const selp=(id,cur)=>`<select class="sel" id="pk-${id}" data-p="${id}">${["A","B","C"].map(k=>`<option value="${k}"${cur===k?" selected":""}>${esc(pname(k))}</option>`).join("")}</select>`;
+const cksHtml=(pk,sel)=>`<div class="cks"><span class="hint">Pilih tepat ${LIM[pk]||""} kategori</span>${catList().map(c=>`<label class="ck"><input type="checkbox" value="${esc(c)}"${sel.includes(c)?" checked":""}>${esc(CATLABEL[c]||c)}</label>`).join("")}</div>`;
 async function loadMembers(){
   const {data}=await sb.from("profiles").select("*").eq("is_admin",false).order("created_at",{ascending:false});
-  const row=(p,btns)=>`<div class="row"><div><b>${esc(p.nama)}</b><small>${esc(p.email)}${p.wa?" · "+esc(p.wa):""}</small></div><div class="actions">${p.wa?`<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${waNum(p.wa)}">WA</a>`:""}${btns}</div></div>`;
+  const row=(p,pk,btns)=>`<div class="row" data-pk="${pk}"><div><b>${esc(p.nama)}</b><small>${esc(p.email)}${p.wa?" · "+esc(p.wa):""}</small></div><div class="actions">${p.wa?`<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${waNum(p.wa)}">WA</a>`:""}${selp(p.id,pk)}${btns}</div>${cksHtml(pk,p.kategori_akses||[])}</div>`;
   const L=data||[],pend=L.filter(p=>p.status!=="approved"),act=L.filter(p=>p.status==="approved");
-  $("#pending").innerHTML=pend.map(p=>row(p,sel(p.id,"A")+`<button class="btn alt" data-a="setuju" data-id="${p.id}">Setujui</button>`+(p.status==="pending"?`<button class="btn red" data-a="tolak" data-id="${p.id}">Tolak</button>`:""))).join("")||'<p class="empty">Belum ada pendaftar baru.</p>';
-  $("#active").innerHTML=act.map(p=>row(p,sel(p.id,p.paket)+`<button class="btn red" data-a="cabut" data-id="${p.id}">Cabut akses</button>`)).join("")||'<p class="empty">Belum ada anggota aktif.</p>';
+  $("#pending").innerHTML=pend.map(p=>row(p,"A",`<button class="btn alt" data-a="setuju" data-id="${p.id}">Setujui</button>`+(p.status==="pending"?`<button class="btn red" data-a="tolak" data-id="${p.id}">Tolak</button>`:""))).join("")||'<p class="empty">Belum ada pendaftar baru.</p>';
+  $("#active").innerHTML=act.map(p=>row(p,p.paket||"A",`<button class="btn alt" data-a="simpan" data-id="${p.id}">Simpan</button><button class="btn red" data-a="cabut" data-id="${p.id}">Cabut akses</button>`)).join("")||'<p class="empty">Belum ada anggota aktif.</p>';
 }
 async function setStatus(id,fields){
   const {error}=await sb.from("profiles").update(fields).eq("id",id);
@@ -236,41 +253,54 @@ document.addEventListener("click",async e=>{
   const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,id=t.dataset.id;
   const b=books.find(x=>x.id===id);
   if(a==="beli")return window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" sudah daftar. Saya mau beli paket untuk membuka \""+b.judul+"\" dan isi lainnya."),"_blank");
-  if(a==="upgrade"){const need=pname(KEY[b.level]);
-    return window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" mau upgrade ke "+need+" supaya bisa buka \""+b.judul+"\"."),"_blank")}
+  if(a==="upgrade")return window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" mau menambah paket supaya bisa buka kategori "+catOf(b)+" (\""+b.judul+"\")."),"_blank");
   if(a==="link")return window.open(b.link_url,"_blank","noopener");
-  if(a==="baca"||a==="unduh"){
-    if(myLv()===0)return alert("Beli paket dulu ke admin untuk membuka file ini.");
-    if(a==="baca")return openReader(b);
-    return dl(b);
+  if(a==="baca"){if(!hasCat(catOf(b)))return alert("Kategori ini belum termasuk paketmu.");return openReader(b)}
+  if(a==="setuju"||a==="simpan"){
+    const row=t.closest(".row"),pk=row.querySelector("select").value,cats=[...row.querySelectorAll(".cks input:checked")].map(x=>x.value),lim=LIM[pk];
+    if(lim&&cats.length!==lim)return alert("Paket "+pk+" harus pilih tepat "+lim+" kategori.");
+    return setStatus(id,{status:"approved",paket:pk,kategori_akses:pk==="C"?[]:cats});
   }
-  if(a==="setuju")setStatus(id,{status:"approved",paket:$("#pk-"+id).value});
   if(a==="tolak"||a==="cabut")setStatus(id,{status:"rejected"});
 });
-document.addEventListener("change",e=>{const t=e.target.closest("select[data-p]");
-  if(t&&t.closest("#active"))setStatus(t.dataset.p,{paket:t.value})});
+document.addEventListener("change",e=>{
+  const s=e.target.closest("select[data-p]");if(!s)return;
+  const row=s.closest(".row");row.dataset.pk=s.value;const h=row.querySelector(".hint");if(h)h.textContent="Pilih tepat "+(LIM[s.value]||"")+" kategori";
+});
 $("#t-masuk").onclick=()=>setMode("masuk");$("#t-daftar").onclick=()=>setMode("daftar");
 $("#go").onclick=submitAuth;$("#pass").onkeydown=e=>{if(e.key==="Enter")submitAuth()};
 $("#q").oninput=render;$("#cek").onclick=boot;$("#cek2").onclick=boot;
 $("#tb-admin").onclick=()=>tab("admin");
 $("#out").onclick=async()=>{await sb.auth.signOut();me=null;view("auth")};
 
-/* ===== Pembaca PDF + isi pakai keyboard ===== */
+/* ===== Pembaca PDF: isi keyboard + mewarnai ===== */
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 let rd=null,rdTok=0;
-async function dl(b){
-  if(!canDl())return alert("Unduh hanya untuk Paket C.");
-  const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(b.file_path,600,{download:b.judul+".pdf"});
-  if(error)return alert("Gagal mengunduh file. Coba lagi.");
-  location.href=data.signedUrl;
+const tl={col:"#e53935",sz:.012,tool:"kuas"};
+const HINT={fill:"Ketuk di lembar, lalu ketik jawabanmu. Isian tersimpan otomatis di HP ini.",warna:"Pilih warna lalu warnai pakai jari. Pilih Gulir untuk menggeser halaman."};
+function markTools(){
+  document.querySelectorAll("#rd-tools [data-col]").forEach(x=>x.classList.toggle("on",x.dataset.col===tl.col));
+  document.querySelectorAll("#rd-tools [data-sz]").forEach(x=>x.classList.toggle("on",+x.dataset.sz===tl.sz));
+  document.querySelectorAll("#rd-tools [data-t]").forEach(x=>x.classList.toggle("on",x.dataset.t===tl.tool));
 }
-function setFill(on){
-  $("#reader").classList.toggle("fill",on);$("#rd-fill").classList.toggle("on",on);
-  $("#rd-fill").textContent=on?"Selesai isi":"Isi pakai keyboard";
-  $("#rd-hint").classList.toggle("hidden",!on);
-  if(!on&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+function setTool(t){tl.tool=t;$("#reader").classList.toggle("gulir",t==="gulir");markTools()}
+function setRM(m){
+  const R=$("#reader");R.classList.toggle("fill",m==="fill");R.classList.toggle("warna",m==="warna");
+  $("#rd-fill").classList.toggle("on",m==="fill");$("#rd-fill").textContent=m==="fill"?"Selesai isi":"Isi keyboard";
+  $("#rd-warna").classList.toggle("on",m==="warna");$("#rd-warna").textContent=m==="warna"?"Selesai warna":"Mewarnai";
+  $("#rd-tools").classList.toggle("hidden",m!=="warna");
+  $("#rd-hint").classList.toggle("hidden",!m);$("#rd-hint").textContent=HINT[m]||"";
+  if(m!=="warna")setTool("kuas");else markTools();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
 }
 function saveF(){if(!rd)return;try{localStorage.setItem(rd.key,JSON.stringify(rd.fields.filter(f=>f.t.trim())))}catch(e){}}
+function saveD(){
+  if(!rd)return;
+  try{
+    const has=Object.values(rd.draw).some(a=>a&&a.length);
+    if(has)localStorage.setItem(rd.keyD,JSON.stringify(rd.draw));else localStorage.removeItem(rd.keyD);
+  }catch(e){}
+}
 function fitW(i){i.style.width=Math.max(14,i.value.length*3.6)+"%"}
 function mkField(f,ov){
   const i=document.createElement("input");i.className="fld";i.value=f.t;i.autocomplete="off";i.setAttribute("autocapitalize","off");
@@ -278,6 +308,27 @@ function mkField(f,ov){
   i.oninput=()=>{f.t=i.value;fitW(i);saveF()};
   i.onblur=()=>{if(!i.value.trim()){if(rd)rd.fields=rd.fields.filter(z=>z!==f);i.remove()}saveF()};
   ov.appendChild(i);return i;
+}
+function strokeDraw(ctx,dr,st){
+  const W=dr.width,H=dr.height,p=st.pts;if(!p||!p.length)return;
+  ctx.save();ctx.globalCompositeOperation=st.e?"destination-out":"source-over";
+  ctx.strokeStyle=st.c;ctx.fillStyle=st.c;ctx.lineWidth=st.w*W;ctx.lineCap="round";ctx.lineJoin="round";
+  if(p.length===1){ctx.beginPath();ctx.arc(p[0][0]*W,p[0][1]*H,st.w*W/2,0,Math.PI*2);ctx.fill()}
+  else{ctx.beginPath();ctx.moveTo(p[0][0]*W,p[0][1]*H);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0]*W,p[i][1]*H);ctx.stroke()}
+  ctx.restore();
+}
+function redraw(el){
+  if(!rd)return;const dr=el.querySelector(".dr"),ctx=dr.getContext("2d");
+  ctx.clearRect(0,0,dr.width,dr.height);
+  (rd.draw[el.dataset.p]||[]).forEach(st=>strokeDraw(ctx,dr,st));
+}
+function undoD(){
+  if(!rd||!rd.undo.length)return;const n=rd.undo.pop();(rd.draw[n]||[]).pop();
+  const el=document.querySelector('#rd-pages .pg[data-p="'+n+'"]');if(el)redraw(el);saveD();
+}
+function clearD(){
+  if(!rd||!confirm("Hapus semua warna di file ini?"))return;
+  rd.draw={};rd.undo=[];document.querySelectorAll("#rd-pages .pg").forEach(redraw);saveD();
 }
 async function renderPage(el){
   if(el.dataset.done||!rd)return;el.dataset.done="1";
@@ -288,29 +339,54 @@ async function renderPage(el){
     const v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:w/v0.width*dpr});
     const cv=el.querySelector("canvas");cv.width=v.width;cv.height=v.height;
     el.style.aspectRatio=v0.width+"/"+v0.height;
+    const dr=el.querySelector(".dr");dr.width=v.width;dr.height=v.height;
     await pg.render({canvasContext:cv.getContext("2d"),viewport:v}).promise;
+    redraw(el);
   }catch(e){}
+}
+function npt(dr,e){const r=dr.getBoundingClientRect();return [+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)]}
+function wireDraw(dr,n){
+  let cur=null;
+  dr.onpointerdown=e=>{
+    if(!rd||!$("#reader").classList.contains("warna"))return;
+    e.preventDefault();try{dr.setPointerCapture(e.pointerId)}catch(x){}
+    const er=tl.tool==="hapus";
+    cur={c:tl.col,w:er?tl.sz*2.6:tl.sz,e:er,pts:[npt(dr,e)]};
+    strokeDraw(dr.getContext("2d"),dr,cur);
+  };
+  dr.onpointermove=e=>{
+    if(!cur)return;const pt=npt(dr,e),l=cur.pts[cur.pts.length-1];
+    if(Math.hypot(pt[0]-l[0],pt[1]-l[1])<.0015)return;
+    cur.pts.push(pt);strokeDraw(dr.getContext("2d"),dr,{c:cur.c,w:cur.w,e:cur.e,pts:[l,pt]});
+  };
+  const end=()=>{
+    if(!cur||!rd){cur=null;return}
+    (rd.draw[n]=rd.draw[n]||[]).push(cur);rd.undo.push(n);cur=null;saveD();
+  };
+  dr.onpointerup=end;dr.onpointercancel=end;
 }
 async function openReader(b){
   const tok=++rdTok;
   $("#reader").classList.remove("hidden");document.body.style.overflow="hidden";
-  $("#rd-title").textContent=b.judul;$("#rd-dl").classList.toggle("hidden",!canDl());$("#rd-dl").onclick=()=>dl(b);
-  $("#rd-pages").innerHTML='<p class="empty">Memuat file...</p>';setFill(false);
+  $("#rd-title").textContent=b.judul;
+  $("#rd-pages").innerHTML='<p class="empty">Memuat file...</p>';setRM("");
   history.pushState({rd:1},"");
   try{
     const {data:blob,error}=await sb.storage.from(BUCKET).download(b.file_path);
     if(error||!blob)throw error||new Error("kosong");
     const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
     if(tok!==rdTok)return;
-    const key="isi:"+me.id+":"+b.id;let fields=[];
+    const key="isi:"+me.id+":"+b.id,keyD="warna:"+me.id+":"+b.id;let fields=[],draw={};
     try{fields=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
-    rd={book:b,pdf,key,fields,obs:null};
+    try{draw=JSON.parse(localStorage.getItem(keyD)||"{}")||{}}catch(e){}
+    rd={book:b,pdf,key,keyD,fields,draw,undo:[],obs:null};
     const first=await pdf.getPage(1),v1=first.getViewport({scale:1}),box=$("#rd-pages");box.innerHTML="";
     rd.obs=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)renderPage(x.target)}),{root:box,rootMargin:"700px 0px"});
     for(let n=1;n<=pdf.numPages;n++){
       const el=document.createElement("div");el.className="pg";el.dataset.p=n;el.style.aspectRatio=v1.width+"/"+v1.height;
-      el.innerHTML='<canvas></canvas><div class="ov"></div>';
-      const ov=el.querySelector(".ov");
+      el.innerHTML='<canvas></canvas><canvas class="dr"></canvas><div class="ov"></div>';
+      const dr=el.querySelector(".dr"),ov=el.querySelector(".ov");
+      dr.width=800;dr.height=Math.round(800*v1.height/v1.width);wireDraw(dr,n);
       fields.filter(f=>f.p===n).forEach(f=>mkField(f,ov));
       ov.onclick=e=>{
         if(e.target!==ov||!rd)return;
@@ -327,8 +403,16 @@ function doClose(){
 }
 $("#rd-x").onclick=()=>{if(history.state&&history.state.rd)history.back();else doClose()};
 addEventListener("popstate",()=>{if(!$("#reader").classList.contains("hidden"))doClose()});
-$("#rd-fill").onclick=()=>setFill(!$("#reader").classList.contains("fill"));
+$("#rd-fill").onclick=()=>setRM($("#reader").classList.contains("fill")?"":"fill");
+$("#rd-warna").onclick=()=>setRM($("#reader").classList.contains("warna")?"":"warna");
 $("#rd-clear").onclick=()=>{if(!rd)return;if(confirm("Hapus semua isian di file ini?")){rd.fields=[];saveF();document.querySelectorAll("#rd-pages .fld").forEach(x=>x.remove())}};
+$("#rd-tools").onclick=e=>{
+  const c=e.target.closest("[data-col]");if(c){tl.col=c.dataset.col;if(tl.tool!=="kuas")setTool("kuas");else markTools();return}
+  const z=e.target.closest("[data-sz]");if(z){tl.sz=+z.dataset.sz;markTools();return}
+  const t=e.target.closest("[data-t]");if(t){setTool(t.dataset.t);return}
+  if(e.target.closest("#t-undo"))return undoD();
+  if(e.target.closest("#t-clr"))return clearD();
+};
 boot();
 </script>
 </body>
