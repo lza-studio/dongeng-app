@@ -225,7 +225,7 @@ async function submitAuth(){
   boot();
 }
 let cur=null,inAdmin=false;
-const CATORDER=["Dongeng","Coding","Matematika","Agama Islam","Teka-Teki Silang"],CATLABEL={"Teka-Teki Silang":"Teka-Teki"};
+const CATORDER=["Dongeng","Coding","Matematika","Calistung","Mewarnai","Agama Islam","Teka-Teki Silang"],CATLABEL={"Teka-Teki Silang":"Teka-Teki"};
 const catOf=b=>b.kategori||"Lainnya";
 function catList(){const all=[...new Set(books.map(catOf))];
   return [...CATORDER.filter(c=>all.includes(c)),...all.filter(c=>!CATORDER.includes(c))]}
