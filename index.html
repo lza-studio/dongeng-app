@@ -10,20 +10,19 @@
 *{box-sizing:border-box}html,body{margin:0}
 body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh}
 h1,h2,.btn{font-family:'Baloo 2',Nunito,sans-serif}
-header.hud{max-width:956px;margin:14px 12px 8px;padding:12px 14px 10px;background:#060c18;border:2px solid #2b8fd6;border-radius:16px;box-shadow:0 0 0 1px #0b2b4d inset,0 0 20px rgba(43,143,214,.35);color:#fff;font-family:Rajdhani,'Baloo 2',Nunito,sans-serif;text-align:left}
+header.hud{max-width:956px;margin:14px 12px 8px;padding:12px 14px 10px;background:linear-gradient(160deg,#1f2b5c,#2b3b80);border-radius:18px;box-shadow:0 6px 18px rgba(31,43,92,.28);color:#fbf3e4;font-family:Rajdhani,'Baloo 2',Nunito,sans-serif;text-align:left}
 @media (min-width:980px){header.hud{margin-left:auto;margin-right:auto}}
 .hud-top{display:flex;align-items:center;gap:10px}
-.hud .logo{background:linear-gradient(180deg,#2b8fd6,#1a5fa8);color:#fff;font-weight:700;font-style:italic;letter-spacing:.06em;padding:4px 14px;border-radius:999px;font-size:1.05rem}
-.hud .dept{font-weight:700;font-size:.82rem;line-height:1.1;letter-spacing:.08em;color:#e8f1ff}
-.hud .online{margin-left:auto;display:flex;align-items:center;gap:6px;background:#1f8f4e;color:#fff;font-weight:700;font-size:.78rem;letter-spacing:.08em;padding:4px 10px;border-radius:6px;white-space:nowrap}
-.hud .online i{width:8px;height:8px;border-radius:50%;background:#7dff9f;box-shadow:0 0 8px #7dff9f}
-.hud-title{margin:12px 0 10px;padding:8px 12px;border:1px solid #1d4f80;border-radius:10px;background:#08111f;text-align:center}
-.hud h1{font-family:Rajdhani,'Baloo 2',Nunito,sans-serif;font-size:clamp(1.5rem,7vw,2.5rem);letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:#fff;text-shadow:0 0 14px rgba(77,190,255,.55)}
-.hud-sub{margin-top:4px;font-weight:700;font-size:clamp(.7rem,2.9vw,.9rem);letter-spacing:.14em;color:#5fd0ff;text-transform:uppercase}
+.hud .logo{background:#f28c1e;color:#fff;font-weight:700;font-style:italic;letter-spacing:.06em;padding:4px 14px;border-radius:999px;font-size:1.05rem}
+.hud .dept{font-weight:700;font-size:.82rem;line-height:1.1;letter-spacing:.08em;color:#fbf3e4}
+.hud .online{margin-left:auto;display:flex;align-items:center;gap:6px;background:#fbf3e4;color:#1f2b5c;font-weight:700;font-size:.78rem;letter-spacing:.08em;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.hud .online i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e}
+.hud-title{margin:12px 0 10px;padding:10px 12px;border-radius:14px;background:#fbf3e4;text-align:center}
+.hud h1{font-family:Rajdhani,'Baloo 2',Nunito,sans-serif;font-size:clamp(1.5rem,7vw,2.5rem);letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:#1f2b5c;text-shadow:none}
+.hud-sub{margin-top:4px;font-weight:700;font-size:clamp(.7rem,2.9vw,.9rem);letter-spacing:.14em;color:#d9730d;text-transform:uppercase}
 .hud-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.hud-chips span{font-weight:700;font-size:.8rem;letter-spacing:.08em;padding:3px 11px;border:1.5px solid;border-radius:6px;background:#0a1424}
-.c1{color:#ffc83d;border-color:#ffc83d}.c2{color:#4ade80;border-color:#4ade80}.c3{color:#38bdf8;border-color:#38bdf8}.c4{color:#fb923c;border-color:#fb923c}.c5{color:#f472b6;border-color:#f472b6}
-.hud-foot{margin-top:9px;text-align:center;font-weight:700;font-size:.7rem;letter-spacing:.16em;color:#8fa6c0}
+.hud-chips span{font-weight:700;font-size:.8rem;letter-spacing:.08em;padding:3px 11px;border:1.5px solid #f5c04a;border-radius:999px;background:transparent;color:#fbf3e4}
+.hud-foot{margin-top:9px;text-align:center;font-weight:700;font-size:.7rem;letter-spacing:.16em;color:rgba(251,243,228,.7)}
 h1{font-size:clamp(1.8rem,6vw,2.6rem);margin:0;line-height:1.1;font-weight:800}
 .sub{color:var(--muted);margin:8px auto 0;max-width:36ch}
 main{max-width:980px;margin:0 auto;padding:16px 16px 56px}
@@ -226,7 +225,7 @@ const member=()=>!!me&&(me.is_admin||me.status==="approved");
 const full=()=>!!me&&(me.is_admin||(me.status==="approved"&&me.paket==="C"));
 const canOpen=b=>!!me&&(!!b.gratis||hasCat(catOf(b)));
 const hasCat=c=>full()||(member()&&Array.isArray(me.kategori_akses)&&me.kategori_akses.includes(c));
-const pname=k=>(typeof PAKET!=="undefined"&&PAKET[k])||("Paket "+k);
+const pname=k=>"Paket "+k;
 /* ===== Penyimpanan sementara di HP (hemat kuota) ===== */
 const PIX="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 const CNAME="dongeng-v1",MAXAGE=30*864e5,MAXPDF=25;
