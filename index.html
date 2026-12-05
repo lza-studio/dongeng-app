@@ -119,7 +119,6 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
     <h1>Worksheet Anak + Coding</h1>
     <div class="hud-sub">Belajar seru &middot; Isi di aplikasi</div>
   </div>
-  <div class="hud-chips"><span class="c1">DONGENG</span><span class="c2">CODING</span><span class="c3">MATEMATIKA</span><span class="c6">CALISTUNG</span><span class="c7">MEWARNAI</span><span class="c8">BAHASA INGGRIS</span><span class="c4">AGAMA</span><span class="c5">TEKA-TEKI</span></div>
   <div class="hud-foot">LZA STUDIO &nbsp;|&nbsp; WORKSHEET &amp; CODING</div>
 </header>
 <div id="top" class="top hidden"><span id="hi"></span><button id="stk" class="btn ghost">&#11088; 0</button><button id="out" class="btn ghost">Keluar</button></div>
@@ -225,7 +224,7 @@ async function submitAuth(){
   boot();
 }
 let cur=null,inAdmin=false;
-const CATORDER=["Dongeng","Coding","Matematika","Calistung","Mewarnai","Bahasa Inggris","Agama Islam","Teka-Teki Silang"],CATLABEL={"Teka-Teki Silang":"Teka-Teki"};
+const CATORDER=["Dongeng","Coding","Matematika","Calistung","Mewarnai","Bahasa Indonesia","Bahasa Inggris","Agama Islam","Teka-Teki Silang"],CATLABEL={"Teka-Teki Silang":"Teka-Teki"};
 const catOf=b=>b.kategori||"Lainnya";
 function catList(){const all=[...new Set(books.map(catOf))];
   return [...CATORDER.filter(c=>all.includes(c)),...all.filter(c=>!CATORDER.includes(c))]}
