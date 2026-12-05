@@ -38,7 +38,7 @@ input:focus,.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .tabs .btn{flex:1;background:#fff;border:2px solid var(--line)}.tabs .btn.on{background:var(--sun);border-color:var(--sun)}
 #tabs2{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 6px}#tabs2::-webkit-scrollbar{display:none}#tabs2 .btn{flex:0 0 auto;white-space:nowrap;padding:9px 18px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:980px;margin:0 auto;padding:10px 16px 0}
-.top span{color:var(--muted)}
+.top span{color:var(--muted);min-width:0}.top .btn{white-space:nowrap;flex:0 0 auto}#stk{padding:9px 14px}
 .bar{margin:6px 0 16px}.bar input{margin:0;border-radius:999px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
 .card{background:var(--card);border-radius:20px;overflow:hidden;border:2px solid var(--line);display:flex;flex-direction:column}
@@ -85,6 +85,22 @@ input:focus,.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .b-baru{background:#ec407a}.b-gratis{background:#2f9e6b}.b-segera{background:#17324a}
 .card.soon img{filter:grayscale(.6);opacity:.7}
 .btn:disabled{opacity:.6;cursor:default}
+.ages{display:flex;gap:6px;overflow-x:auto;margin:-6px 0 14px;padding:2px 2px 4px;scrollbar-width:none}.ages::-webkit-scrollbar{display:none}
+.ages .btn{flex:0 0 auto;padding:6px 14px;font-size:.9rem;background:#fff;border:2px solid var(--line)}
+.ages .btn.on{background:var(--sky);color:#fff;border-color:var(--sky)}
+.dn{position:absolute;left:8px;bottom:8px;width:38px;height:38px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+#cele,#stkbox{position:fixed;inset:0;z-index:70;background:rgba(31,43,92,.55);display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden}
+.cele-box,.stk-box{background:#fff;border-radius:24px;padding:24px 20px;text-align:center;max-width:360px;width:100%;position:relative;z-index:1}
+.cele-box h2{margin:8px 0 2px}.cele-box p{margin:0 0 14px;color:var(--muted)}
+.cele-st{font-size:5.5rem;line-height:1;animation:pop .6s ease-out}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf span{position:absolute;top:-40px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.cele-st,.conf span{animation:none}.conf{display:none}}
+.stk-box{max-height:80vh;overflow-y:auto;text-align:left}.stk-box h2{margin:0}.stk-box p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.stk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stkc{background:var(--bg);border-radius:14px;padding:10px 6px;text-align:center}.stkc span{font-size:2.2rem;display:block;line-height:1.2}.stkc small{display:block;font-size:.74rem;line-height:1.2;color:var(--muted)}
 .hidden{display:none!important}
 h2.sec{margin:24px 0 10px}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px}
@@ -101,7 +117,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
   <div class="hud-chips"><span class="c1">DONGENG</span><span class="c2">CODING</span><span class="c3">MATEMATIKA</span><span class="c4">AGAMA</span><span class="c5">TEKA-TEKI</span></div>
   <div class="hud-foot">LZA STUDIO &nbsp;|&nbsp; WORKSHEET &amp; CODING</div>
 </header>
-<div id="top" class="top hidden"><span id="hi"></span><button id="out" class="btn ghost">Keluar</button></div>
+<div id="top" class="top hidden"><span id="hi"></span><button id="stk" class="btn ghost">&#11088; 0</button><button id="out" class="btn ghost">Keluar</button></div>
 
 <main>
   <section id="auth" class="box hidden">
@@ -128,6 +144,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
     <div id="tabs2" class="tabs"><div id="cats" style="display:contents"></div><button class="btn hidden" id="tb-admin">Anggota</button></div>
     <div id="pane-buku">
       <div class="bar"><input id="q" type="search" placeholder="Cari judul atau pesan" aria-label="Cari dongeng"></div>
+      <div id="ages" class="ages hidden"></div>
       <div id="lib-list"></div>
       <p id="empty" class="empty hidden">Tidak ada yang cocok. Coba kata lain.</p>
     </div>
@@ -139,7 +156,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
 </main>
 <div id="reader" class="hidden">
   <div class="rd-head">
-    <div class="rd-row"><button id="rd-x" class="btn ghost">Tutup</button><b id="rd-title"></b></div>
+    <div class="rd-row"><button id="rd-x" class="btn ghost">Tutup</button><b id="rd-title"></b><button id="rd-done" class="btn alt">Selesai</button></div>
     <div class="rd-row"><button id="rd-fill" class="btn">Isi keyboard</button><button id="rd-warna" class="btn">Mewarnai</button><button id="rd-clear" class="btn ghost">Hapus isian</button></div>
     <div id="rd-tools" class="rd-tools hidden">
       <div class="sw"><button class="swt" data-col="#e53935" style="background:#e53935" aria-label="Merah"></button><button class="swt" data-col="#fb8c00" style="background:#fb8c00" aria-label="Oranye"></button><button class="swt" data-col="#fdd835" style="background:#fdd835" aria-label="Kuning"></button><button class="swt" data-col="#43a047" style="background:#43a047" aria-label="Hijau"></button><button class="swt" data-col="#1e88e5" style="background:#1e88e5" aria-label="Biru"></button><button class="swt" data-col="#8e24aa" style="background:#8e24aa" aria-label="Ungu"></button><button class="swt" data-col="#ec407a" style="background:#ec407a" aria-label="Pink"></button><button class="swt" data-col="#6d4c41" style="background:#6d4c41" aria-label="Cokelat"></button><button class="swt" data-col="#212121" style="background:#212121" aria-label="Hitam"></button></div>
@@ -151,6 +168,9 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
   </div>
   <div id="rd-pages"></div>
 </div>
+
+<div id="cele" class="hidden"><div class="cele-box"><div id="cele-st" class="cele-st"></div><h2>Hebat! Selesai!</h2><p>Kamu dapat stiker baru.</p><button id="cele-ok" class="btn">Lanjut</button></div></div>
+<div id="stkbox" class="hidden"><div class="stk-box"><h2>Koleksi stikerku</h2><p id="stk-sub"></p><div id="stk-grid" class="stk-grid"></div><button id="stk-ok" class="btn full">Tutup</button></div></div>
 
 <footer>Cerita oleh indrisarchive &middot; Dikemas oleh LZA. Hanya untuk anggota.</footer>
 
@@ -181,7 +201,7 @@ async function boot(){
   $("#paket").innerHTML=["A","B","C"].map(k=>`<button data-a="paket" data-k="${k}"><b>${esc(pname(k))}</b><span class="rp">${rp(HARGA[k])}</span><small>${DETAIL[k]}</small></button>`).join("");
   $("#wa2").href="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" sudah daftar di Perpustakaan Dongeng. Saya mau tanya soal paket.");
   $("#tb-admin").classList.toggle("hidden",!me.is_admin);
-  view("lib");await loadBooks();
+  view("lib");await loadDone();await loadBooks();
 }
 async function submitAuth(){
   const email=$("#email").value.trim(),pass=$("#pass").value,err=$("#err");err.textContent="";
@@ -265,6 +285,41 @@ function hydrateCovers(){
   imgs.forEach(i=>coverObs.observe(i));
 }
 
+/* ===== Filter usia + bintang/stiker ===== */
+const AGES=[["","Semua usia"],["PAUD","PAUD"],["TK","TK"],["SD","SD kelas 1-3"]];
+const STK=["\u{1F31F}","\u{1F984}","\u{1F42F}","\u{1F418}","\u{1F992}","\u{1F42C}","\u{1F680}","\u{1F308}","\u{1F34E}","\u{1F388}","\u{1F422}","\u{1F98B}","\u{1F431}","\u{1F43C}","\u{1F353}","\u26BD"];
+let ageF="",done={};
+try{ageF=localStorage.getItem("usia")||""}catch(e){}
+const ageOk=b=>!ageF||!b.usia||!b.usia.length||b.usia.includes(ageF);
+function updateStk(){$("#stk").textContent="\u2B50 "+Object.keys(done).length}
+async function loadDone(){
+  try{done=JSON.parse(localStorage.getItem("selesai:"+me.id)||"{}")||{}}catch(e){done={}}
+  try{const {data,error}=await sb.from("progres").select("buku_id,stiker");if(!error&&data)data.forEach(r=>{done[r.buku_id]=r.stiker})}catch(e){}
+  updateStk();
+}
+async function saveDone(id,st){
+  try{localStorage.setItem("selesai:"+me.id,JSON.stringify(done))}catch(e){}
+  try{await sb.from("progres").insert({user_id:me.id,buku_id:id,stiker:st})}catch(e){}
+}
+function celebrate(st){
+  const c=$("#cele");$("#cele-st").textContent=st;c.classList.remove("hidden");
+  const old=c.querySelector(".conf");if(old)old.remove();
+  const f=document.createElement("div");f.className="conf";const sym=["\u2B50","\u2728","\u{1F389}","\u{1F31F}","\u{1F388}"];
+  for(let i=0;i<26;i++){const s=document.createElement("span");s.textContent=sym[i%5];s.style.left=Math.random()*100+"%";s.style.animationDelay=Math.random()*.8+"s";s.style.fontSize=(18+Math.random()*18)+"px";f.appendChild(s)}
+  c.appendChild(f);setTimeout(()=>f.remove(),3500);
+}
+function openStk(){
+  const L=books.filter(b=>done[b.id]);
+  $("#stk-sub").textContent=L.length?L.length+" stiker terkumpul. Selesaikan worksheet lain untuk dapat stiker baru!":"Belum ada stiker. Isi atau warnai worksheet, lalu tekan Selesai untuk dapat stiker pertamamu!";
+  $("#stk-grid").innerHTML=L.map(b=>`<div class="stkc"><span>${done[b.id]}</span><small>${esc(b.judul)}</small></div>`).join("");
+  $("#stkbox").classList.remove("hidden");
+}
+function renderAges(){
+  const has=books.some(b=>b.usia&&b.usia.length),el=$("#ages");
+  el.classList.toggle("hidden",!has);
+  if(has)el.innerHTML=AGES.map(([v,l])=>`<button class="btn${ageF===v?" on":""}" data-age="${v}">${l}</button>`).join("");
+}
+
 function card(b){
   const nm=!member(),own=hasCat(catOf(b)),open=!!b.gratis||own,soon=!!b.segera;
   const btn=(a,t,c)=>`<button class="btn${c||""}" data-a="${a}" data-id="${esc(b.id)}">${t}</button>`;
@@ -273,18 +328,18 @@ function card(b){
     :nm?btn("beli","Beli paket ke admin"):btn("upgrade","Terkunci &middot; tambah paket"," ghost");
   const bd=(b.baru?'<span class="bdg b-baru">BARU</span>':"")+(b.gratis?'<span class="bdg b-gratis">COBA GRATIS</span>':"")+(soon?'<span class="bdg b-segera">SEGERA HADIR</span>':"");
   const cls=(!open&&!nm&&!soon?" lock":"")+(soon?" soon":"");
-  return `<article class="card${cls}"><div class="cv"><img src="${PIX}" data-cp="${esc(b.cover_path||"")}" alt="Sampul ${esc(b.judul)}">${bd?`<div class="bdgs">${bd}</div>`:""}</div><div class="body"><h2>${esc(b.judul)}</h2><p class="moral">${esc(b.pesan)}</p>${b.halaman?`<span class="meta">${b.halaman} halaman</span>`:""}<div class="actions">${act}</div></div></article>`}
+  return `<article class="card${cls}"><div class="cv"><img src="${PIX}" data-cp="${esc(b.cover_path||"")}" alt="Sampul ${esc(b.judul)}">${done[b.id]?`<span class="dn" title="Selesai">${done[b.id]}</span>`:""}${bd?`<div class="bdgs">${bd}</div>`:""}</div><div class="body"><h2>${esc(b.judul)}</h2><p class="moral">${esc(b.pesan)}</p>${(b.halaman||(b.usia&&b.usia.length))?`<span class="meta">${[b.halaman?b.halaman+" halaman":"",(b.usia||[]).join(" · ")].filter(Boolean).join(" · ")}</span>`:""}<div class="actions">${act}</div></div></article>`}
 function render(){
   const q=$("#q").value.trim().toLowerCase();
   let html="",n=0;
   if(q){
-    const list=books.filter(b=>(b.judul+" "+(b.pesan||"")).toLowerCase().includes(q));n=list.length;
+    const list=books.filter(b=>ageOk(b)&&(b.judul+" "+(b.pesan||"")).toLowerCase().includes(q));n=list.length;
     html=[...new Set(list.map(catOf))].map(c=>`<h2 class="sec">${esc(c)}</h2><div class="grid">${list.filter(b=>catOf(b)===c).map(card).join("")}</div>`).join("");
   }else{
-    const list=books.filter(b=>catOf(b)===cur);n=list.length;
+    const list=books.filter(b=>catOf(b)===cur&&ageOk(b));n=list.length;
     html=n?`<div class="grid">${list.map(card).join("")}</div>`:"";
   }
-  $("#lib-list").innerHTML=html;hydrateCovers();
+  $("#lib-list").innerHTML=html;hydrateCovers();renderAges();
   $("#empty").classList.toggle("hidden",n>0);
 }
 
@@ -303,6 +358,7 @@ async function setStatus(id,fields){
 }
 
 document.addEventListener("click",async e=>{
+  const ag=e.target.closest("[data-age]");if(ag){ageF=ag.dataset.age;try{localStorage.setItem("usia",ageF)}catch(x){}return render()}
   const ct=e.target.closest("[data-c]");if(ct){$("#q").value="";return tab(ct.dataset.c)}
   const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,id=t.dataset.id;
   if(a==="paket"){const k=t.dataset.k;return window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" sudah daftar di Perpustakaan Dongeng. Saya mau beli "+pname(k)+" ("+rp(HARGA[k])+", "+DETAIL[k].toLowerCase()+")."),"_blank")}
@@ -423,7 +479,7 @@ function wireDraw(dr,n){
 async function openReader(b){
   const tok=++rdTok;
   $("#reader").classList.remove("hidden");document.body.style.overflow="hidden";
-  $("#rd-title").textContent=b.judul;
+  $("#rd-title").textContent=b.judul;$("#rd-done").textContent=done[b.id]?"Selesai ✓":"Selesai";
   $("#rd-pages").innerHTML='<p class="empty">Memuat file...</p>';setRM("");
   history.pushState({rd:1},"");
   try{
@@ -456,6 +512,7 @@ async function openReader(b){
 function doClose(){
   rdTok++;if(rd&&rd.obs)rd.obs.disconnect();rd=null;
   $("#reader").classList.add("hidden");$("#rd-pages").innerHTML="";document.body.style.overflow="";
+  if(me&&!$("#lib").classList.contains("hidden"))render();
 }
 $("#rd-x").onclick=()=>{if(history.state&&history.state.rd)history.back();else doClose()};
 addEventListener("popstate",()=>{if(!$("#reader").classList.contains("hidden"))doClose()});
@@ -469,6 +526,16 @@ $("#rd-tools").onclick=e=>{
   if(e.target.closest("#t-undo"))return undoD();
   if(e.target.closest("#t-clr"))return clearD();
 };
+$("#rd-done").onclick=()=>{
+  if(!rd)return;const b=rd.book;
+  if(done[b.id])return alert("Worksheet ini sudah selesai. Stikernya sudah ada di koleksimu.");
+  const did=rd.fields.some(f=>f.t.trim())||Object.values(rd.draw).some(a=>a&&a.length);
+  if(!did)return alert("Isi atau warnai dulu ya, baru tekan Selesai.");
+  const st=STK[Math.floor(Math.random()*STK.length)];done[b.id]=st;saveDone(b.id,st);updateStk();
+  $("#rd-done").textContent="Selesai ✓";celebrate(st);
+};
+$("#cele-ok").onclick=()=>$("#cele").classList.add("hidden");
+$("#stk").onclick=openStk;$("#stk-ok").onclick=()=>$("#stkbox").classList.add("hidden");
 boot();
 </script>
 </body>
