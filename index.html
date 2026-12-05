@@ -204,8 +204,6 @@ function tab(c){
 
 async function loadBooks(){
   const {data}=await sb.from("buku").select("*").order("urut");books=data||[];
-  const paths=books.map(b=>b.cover_path).filter(Boolean);
-  if(paths.length){const {data:s}=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);(s||[]).forEach(x=>covers[x.path]=x.signedUrl)}
   const cl=catList();tab(cl.includes(cur)?cur:(cl[0]||null));
 }
 const LIM={A:2,B:3};
@@ -213,13 +211,52 @@ const member=()=>!!me&&(me.is_admin||me.status==="approved");
 const full=()=>!!me&&(me.is_admin||(me.status==="approved"&&me.paket==="C"));
 const hasCat=c=>full()||(member()&&Array.isArray(me.kategori_akses)&&me.kategori_akses.includes(c));
 const pname=k=>(typeof PAKET!=="undefined"&&PAKET[k])||("Paket "+k);
+/* ===== Penyimpanan sementara di HP (hemat kuota) ===== */
+const PIX="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const CNAME="dongeng-v1",MAXAGE=30*864e5,MAXPDF=25;
+const ckey=(k,p)=>"https://cache.local/"+k+"/"+encodeURI(p);
+async function trimCache(c,part,limit){
+  try{const ks=(await c.keys()).filter(k=>k.url.includes(part));while(ks.length>limit)await c.delete(ks.shift())}catch(e){}
+}
+async function cachedBlob(key,fetcher,part,limit){
+  let c=null;
+  try{
+    c=await caches.open(CNAME);const r=await c.match(key);
+    if(r){if(Date.now()-(+r.headers.get("x-saved")||0)<MAXAGE)return await r.blob();await c.delete(key)}
+  }catch(e){c=null}
+  const blob=await fetcher();
+  if(c){try{await c.put(key,new Response(blob,{headers:{"x-saved":String(Date.now()),"content-type":blob.type||"application/octet-stream"}}));trimCache(c,part,limit)}catch(e){}}
+  return blob;
+}
+async function clearPdfCache(){
+  try{const c=await caches.open(CNAME);for(const k of await c.keys())if(k.url.includes("/pdf/"))await c.delete(k)}catch(e){}
+}
+const coverUrls={};let coverObs=null;
+async function loadCover(img){
+  const p=img.dataset.cp;if(!p)return;
+  if(coverUrls[p]){img.src=coverUrls[p];return}
+  try{
+    const blob=await cachedBlob(ckey("cover",p),async()=>{
+      const {data,error}=await sb.storage.from(BUCKET).download(p);
+      if(error||!data)throw error||new Error("kosong");return data},"/cover/",400);
+    coverUrls[p]=URL.createObjectURL(blob);img.src=coverUrls[p];
+  }catch(e){}
+}
+function hydrateCovers(){
+  if(coverObs)coverObs.disconnect();
+  const imgs=document.querySelectorAll("#lib-list img[data-cp]");
+  if(!("IntersectionObserver" in window)){imgs.forEach(loadCover);return}
+  coverObs=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){coverObs.unobserve(x.target);loadCover(x.target)}}),{rootMargin:"300px 0px"});
+  imgs.forEach(i=>coverObs.observe(i));
+}
+
 function card(b){
-  const nm=!member(),lock=!hasCat(catOf(b)),cv=covers[b.cover_path]||"";
+  const nm=!member(),lock=!hasCat(catOf(b));
   const act=nm?`<button class="btn" data-a="beli" data-id="${esc(b.id)}">Beli paket ke admin</button>`
     :lock?`<button class="btn ghost" data-a="upgrade" data-id="${esc(b.id)}">Terkunci &middot; tambah paket</button>`
     :(!b.file_path&&b.link_url?`<button class="btn" data-a="link" data-id="${esc(b.id)}">Buka</button>`
     :`<button class="btn" data-a="baca" data-id="${esc(b.id)}">Baca</button>`);
-  return `<article class="card${lock&&!nm?" lock":""}"><img src="${cv}" alt="Sampul ${esc(b.judul)}"><div class="body"><h2>${esc(b.judul)}</h2><p class="moral">${esc(b.pesan)}</p>${b.halaman?`<span class="meta">${b.halaman} halaman</span>`:""}<div class="actions">${act}</div></div></article>`}
+  return `<article class="card${lock&&!nm?" lock":""}"><img src="${PIX}" data-cp="${esc(b.cover_path||"")}" alt="Sampul ${esc(b.judul)}"><div class="body"><h2>${esc(b.judul)}</h2><p class="moral">${esc(b.pesan)}</p>${b.halaman?`<span class="meta">${b.halaman} halaman</span>`:""}<div class="actions">${act}</div></div></article>`}
 function render(){
   const q=$("#q").value.trim().toLowerCase();
   let html="",n=0;
@@ -230,7 +267,7 @@ function render(){
     const list=books.filter(b=>catOf(b)===cur);n=list.length;
     html=n?`<div class="grid">${list.map(card).join("")}</div>`:"";
   }
-  $("#lib-list").innerHTML=html;
+  $("#lib-list").innerHTML=html;hydrateCovers();
   $("#empty").classList.toggle("hidden",n>0);
 }
 
@@ -271,7 +308,7 @@ $("#t-masuk").onclick=()=>setMode("masuk");$("#t-daftar").onclick=()=>setMode("d
 $("#go").onclick=submitAuth;$("#pass").onkeydown=e=>{if(e.key==="Enter")submitAuth()};
 $("#q").oninput=render;$("#cek").onclick=boot;$("#cek2").onclick=boot;
 $("#tb-admin").onclick=()=>tab("admin");
-$("#out").onclick=async()=>{await sb.auth.signOut();me=null;view("auth")};
+$("#out").onclick=async()=>{await clearPdfCache();await sb.auth.signOut();me=null;view("auth")};
 
 /* ===== Pembaca PDF: isi keyboard + mewarnai ===== */
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -372,8 +409,9 @@ async function openReader(b){
   $("#rd-pages").innerHTML='<p class="empty">Memuat file...</p>';setRM("");
   history.pushState({rd:1},"");
   try{
-    const {data:blob,error}=await sb.storage.from(BUCKET).download(b.file_path);
-    if(error||!blob)throw error||new Error("kosong");
+    const blob=await cachedBlob(ckey("pdf/"+me.id,b.file_path),async()=>{
+      const {data,error}=await sb.storage.from(BUCKET).download(b.file_path);
+      if(error||!data)throw error||new Error("kosong");return data},"/pdf/",MAXPDF);
     const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
     if(tok!==rdTok)return;
     const key="isi:"+me.id+":"+b.id,keyD="warna:"+me.id+":"+b.id;let fields=[],draw={};
