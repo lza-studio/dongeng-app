@@ -62,7 +62,9 @@ input:focus,.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .pg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ov{position:absolute;inset:0;pointer-events:none}
 #reader.fill .ov{pointer-events:auto;cursor:text}
-.fld{position:absolute;transform:translate(-50%,-50%);width:14%;border:0;background:transparent;text-align:center;font:700 5cqw 'Baloo 2',Nunito,sans-serif;color:#0b3d91;padding:0;margin:0;outline:none;pointer-events:none;border-radius:8px}
+.fld{position:absolute;transform:translate(-50%,-50%);width:14%;border:0;background:transparent;text-align:center;font:700 4cqw 'Baloo 2',Nunito,sans-serif;color:#0b3d91;padding:0;margin:0;outline:none;pointer-events:none;border-radius:30%;min-width:0}
+.fld.lft{transform:translate(0,-50%);text-align:left;border-radius:6px}
+.fld:focus{outline:2px solid rgba(43,143,214,.75);outline-offset:0}
 #reader.fill .fld{pointer-events:auto;background:rgba(43,143,214,.12)}
 .rd-tools{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.rd-tools::-webkit-scrollbar{display:none}
 .rd-tools .btn{flex:0 0 auto;padding:6px 12px;font-size:.88rem}
@@ -413,13 +415,72 @@ function saveD(){
   }catch(e){}
 }
 function fitW(i){i.style.width=Math.max(14,i.value.length*3.6)+"%"}
+function fsFor(f,t){
+  let fs=f.fs||4;
+  if(f.a!=="l"&&f.w){const n=Math.max(1,t.length);fs=Math.min(fs,f.w*100*.86/(.6*n))}
+  return fs;
+}
+function applyField(i,f){
+  i.style.left=f.x*100+"%";i.style.top=f.y*100+"%";
+  i.classList.toggle("lft",f.a==="l");
+  if(f.w){i.style.width=f.w*100+"%";if(f.h)i.style.height=f.h*100+"%"}else fitW(i);
+  i.style.fontSize=fsFor(f,i.value)+"cqw";
+}
 function mkField(f,ov){
   const i=document.createElement("input");i.className="fld";i.value=f.t;i.autocomplete="off";i.setAttribute("autocapitalize","off");
-  i.style.left=f.x*100+"%";i.style.top=f.y*100+"%";fitW(i);
-  i.oninput=()=>{f.t=i.value;fitW(i);saveF()};
+  applyField(i,f);
+  i.oninput=()=>{f.t=i.value;applyField(i,f);saveF()};
   i.onblur=()=>{if(!i.value.trim()){if(rd)rd.fields=rd.fields.filter(z=>z!==f);i.remove()}saveF()};
   ov.appendChild(i);return i;
 }
+/* Tempel otomatis ke kotak/lingkaran atau garis di lembar */
+function flood(img,W,H,sx,sy,cw){
+  const si=(sy*W+sx)*4,r0=img[si],g0=img[si+1],b0=img[si+2];
+  if((r0*299+g0*587+b0*114)/1000<150)return null;
+  const seen=new Uint8Array(W*H),st=[sy*W+sx],maxN=Math.round(cw*cw*.05);seen[sy*W+sx]=1;
+  let minx=sx,maxx=sx,miny=sy,maxy=sy,n=0;
+  while(st.length){
+    const p=st.pop(),x=p%W,y=(p/W)|0;
+    if(++n>maxN)return null;
+    if(x===0||y===0||x===W-1||y===H-1)return null;
+    if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;
+    for(const q of [p-1,p+1,p-W,p+W]){
+      if(seen[q])continue;seen[q]=1;const k=q*4;
+      if(Math.abs(img[k]-r0)+Math.abs(img[k+1]-g0)+Math.abs(img[k+2]-b0)<=70)st.push(q);
+    }
+  }
+  return {minx,maxx,miny,maxy};
+}
+function findLine(img,W,H,sx,sy,cw){
+  const dk=(x,y)=>{const k=(y*W+x)*4;return (img[k]*299+img[k+1]*587+img[k+2]*114)/1000<120},minLen=Math.round(cw*.08),reach=Math.round(cw*.03);
+  for(let d=0;d<=reach;d++)for(const s of (d?[-d,d]:[0])){
+    const y=sy+s;if(y<6||y>=H-6||!dk(sx,y))continue;
+    if(dk(sx,y-6)&&dk(sx,y+6))continue;
+    let a=sx,b=sx;while(a>0&&dk(a-1,y))a--;while(b<W-1&&dk(b+1,y))b++;
+    if(b-a+1>=minLen)return {a,b,y};
+  }
+  return null;
+}
+function snapAt(el,fx,fy){
+  try{
+    const cv=el.querySelector("canvas"),cw=cv.width,ch=cv.height;if(!cw||!ch)return null;
+    const px=Math.round(fx*cw),py=Math.round(fy*ch),R=Math.round(cw*.26);
+    const x0=Math.max(0,px-R),y0=Math.max(0,py-R),x1=Math.min(cw,px+R),y1=Math.min(ch,py+R),W=x1-x0,H=y1-y0;
+    const img=cv.getContext("2d").getImageData(x0,y0,W,H).data,k=cw/760;
+    for(const [ox,oy] of [[0,0],[6,0],[-6,0],[0,6],[0,-6],[10,10],[-10,10],[10,-10],[-10,-10]]){
+      const sx=px-x0+Math.round(ox*k),sy=py-y0+Math.round(oy*k);
+      if(sx<1||sy<1||sx>=W-1||sy>=H-1)continue;
+      const r=flood(img,W,H,sx,sy,cw);if(!r)continue;
+      const w=r.maxx-r.minx+1,h=r.maxy-r.miny+1,asp=w/h;
+      if(w<cw*.025||h<cw*.025||w>cw*.22||h>cw*.22||asp<.25||asp>4)continue;
+      return {x:(x0+(r.minx+r.maxx+1)/2)/cw,y:(y0+(r.miny+r.maxy+1)/2)/ch,w:w*.94/cw,h:h*.94/ch,fs:Math.max(2.2,Math.min(8,Math.min(w,h)*.58/cw*100)),a:"c"};
+    }
+    const L=findLine(img,W,H,px-x0,py-y0,cw);
+    if(L){const left=(x0+L.a)/cw;return {x:left,y:(y0+L.y-cw*.03)/ch,w:Math.min((L.b-L.a+1)/cw,.97-left),fs:4.2,a:"l"}}
+  }catch(e){}
+  return null;
+}
+
 function strokeDraw(ctx,dr,st){
   const W=dr.width,H=dr.height,p=st.pts;if(!p||!p.length)return;
   ctx.save();ctx.globalCompositeOperation=st.e?"destination-out":"source-over";
@@ -502,7 +563,9 @@ async function openReader(b){
       fields.filter(f=>f.p===n).forEach(f=>mkField(f,ov));
       ov.onclick=e=>{
         if(e.target!==ov||!rd)return;
-        const r=ov.getBoundingClientRect(),f={p:n,x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,t:""};
+        const r=ov.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+        const sn=snapAt(el,fx,fy)||{x:fx,y:fy,w:Math.max(.12,Math.min(.45,.97-fx)),fs:4.2,a:"l"};
+        const f=Object.assign({p:n,t:""},sn);
         rd.fields.push(f);mkField(f,ov).focus();
       };
       box.appendChild(el);rd.obs.observe(el);
