@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>(function(){try{var q=new URLSearchParams(location.search).get("tv");if(q==="1"||q==="0")localStorage.setItem("lza_tv",q);var v=localStorage.getItem("lza_tv");var a=/SMART-TV|SmartTV|Tizen|Web0S|WebOS|NetCast|AFTB|AFTM|AFTT|AFTS|BRAVIA|CrKey|HbbTV|Android TV|GoogleTV|Google TV|VIDAA|Roku|Hisense/i.test(navigator.userAgent);if(v==="1"||(v===null&&a))document.documentElement.classList.add("tv")}catch(e){}})()</script>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#faf3e4;--ink:#1f2b5c;--muted:#6a6e85;--card:#fff;--sun:#ffc83d;--leaf:#2f9e6b;--sky:#2b8fd6;--line:#e6d9bd;--red:#c0392b}
@@ -110,6 +111,36 @@ input:focus,.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 h2.sec{margin:24px 0 10px}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px}
 @media (max-width:420px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.body{padding:10px}}
+
+/* ===== Statistik anggota ===== */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 6px}
+.st{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.st b{display:block;font-family:'Baloo 2',sans-serif;font-size:1.8rem;line-height:1.1;color:var(--ink)}
+.st small{display:block;font-size:.78rem;line-height:1.2;color:var(--muted);margin-top:2px}
+.st .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;margin-right:5px;vertical-align:middle}
+/* ===== Baris alat: cara pakai + mode TV ===== */
+.tools{display:flex;gap:8px;max-width:980px;margin:0 auto;padding:8px 16px 0}
+.tools .btn{padding:6px 14px;font-size:.88rem}
+/* ===== Panduan cara pakai ===== */
+#tour{position:fixed;inset:0;z-index:80;background:rgba(31,43,92,.6);display:flex;align-items:center;justify-content:center;padding:18px}
+.tour-box{background:#fff;border-radius:24px;padding:26px 22px 20px;text-align:center;max-width:380px;width:100%}
+.tour-ic{font-size:3.4rem;line-height:1.1}
+.tour-box h2{margin:8px 0 6px}.tour-box p{margin:0;color:var(--muted)}
+.tour-dots{display:flex;justify-content:center;gap:6px;margin:16px 0}
+.tour-dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.tour-dots i.on{background:var(--sky);width:22px;border-radius:9px}
+.tour-act{display:flex;gap:8px;justify-content:center}.tour-act .btn{padding:9px 18px}
+/* ===== Mode TV ===== */
+html.tv{font-size:22px}
+.tv header.hud,.tv main,.tv .top,.tv .tools{max-width:1500px}
+.tv .grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+.tv .card:focus-within{transform:scale(1.03);box-shadow:0 10px 28px rgba(31,43,92,.3);border-color:#ff7a00}
+.tv .card{transition:transform .15s}
+.tv #rd-pages{max-width:1100px}
+.tv .rd-head .btn,.tv .rd-tools .btn{font-size:1rem;padding:9px 18px}
+.tv *:focus,html.tv *:focus-visible{outline:5px solid #ff7a00;outline-offset:3px}
+.tv input:focus,.tv select:focus{outline-offset:0}
+.tv .tour-box{max-width:620px}
+@media (max-width:420px){.stats{gap:6px}.st b{font-size:1.5rem}}
 </style>
 </head>
 <body>
@@ -122,6 +153,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
   <div class="hud-foot">LZA STUDIO &nbsp;|&nbsp; WORKSHEET &amp; CODING</div>
 </header>
 <div id="top" class="top hidden"><span id="hi"></span><button id="stk" class="btn ghost">&#11088; 0</button><button id="out" class="btn ghost">Keluar</button></div>
+<div id="tools" class="tools hidden"><button id="help" class="btn ghost">&#10067; Cara pakai</button><button id="tvbtn" class="btn ghost">&#128250; Mode TV</button></div>
 
 <main>
   <section id="auth" class="box hidden">
@@ -153,6 +185,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
       <p id="empty" class="empty hidden">Tidak ada yang cocok. Coba kata lain.</p>
     </div>
     <div id="pane-admin" class="hidden">
+      <div class="stats"><div class="st"><b id="s-act">0</b><small>Anggota aktif</small></div><div class="st"><b id="s-new">0</b><small>Baru daftar<br>(menunggu)</small></div><div class="st"><b id="s-on">0</b><small><i class="dot"></i>Sedang online</small></div></div>
       <h2 class="sec" style="margin-top:4px">Menunggu persetujuan</h2><div id="pending"></div>
       <h2 class="sec">Anggota aktif</h2><div id="active"></div>
     </div>
@@ -176,6 +209,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px
 <div id="cele" class="hidden"><div class="cele-box"><div id="cele-st" class="cele-st"></div><h2>Hebat! Selesai!</h2><p>Kamu dapat stiker baru.</p><button id="cele-ok" class="btn">Lanjut</button></div></div>
 <div id="stkbox" class="hidden"><div class="stk-box"><h2>Koleksi stikerku</h2><p id="stk-sub"></p><div id="stk-grid" class="stk-grid"></div><button id="stk-ok" class="btn full">Tutup</button></div></div>
 
+<div id="tour" class="hidden" role="dialog" aria-modal="true" aria-label="Cara pakai"><div class="tour-box"><div id="tour-ic" class="tour-ic"></div><h2 id="tour-t"></h2><p id="tour-d"></p><div id="tour-dots" class="tour-dots"></div><div class="tour-act"><button id="tour-skip" class="btn ghost">Lewati</button><button id="tour-prev" class="btn ghost">Kembali</button><button id="tour-next" class="btn alt">Lanjut</button></div></div></div>
+
 <footer>Cerita oleh indrisarchive &middot; Dikemas oleh LZA. Hanya untuk anggota.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -189,7 +224,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const BUCKET="dongeng";
 let me=null,books=[],covers={},mode="masuk";
 
-function view(n){["auth","wait","lib"].forEach(v=>$("#"+v).classList.toggle("hidden",v!==n));$("#top").classList.toggle("hidden",n==="auth")}
+function view(n){["auth","wait","lib"].forEach(v=>$("#"+v).classList.toggle("hidden",v!==n));$("#top").classList.toggle("hidden",n==="auth");$("#tools").classList.toggle("hidden",n==="auth")}
 function setMode(m){mode=m;$("#t-masuk").classList.toggle("on",m==="masuk");$("#t-daftar").classList.toggle("on",m==="daftar");
   $("#f-daftar").classList.toggle("hidden",m!=="daftar");$("#go").textContent=m==="daftar"?"Daftar":"Masuk";$("#err").textContent="";
   $("#pass").autocomplete=m==="daftar"?"new-password":"current-password"}
@@ -206,7 +241,7 @@ async function boot(){
   $("#paket").innerHTML=["A","B","C"].map(k=>`<button data-a="paket" data-k="${k}"><b>${esc(pname(k))}</b><span class="rp">${rp(HARGA[k])}</span><small>${DETAIL[k]}</small></button>`).join("");
   $("#wa2").href="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo, saya "+me.nama+" sudah daftar di Perpustakaan Dongeng. Saya mau tanya soal paket.");
   $("#tb-admin").classList.toggle("hidden",!me.is_admin);
-  view("lib");await loadDone();await loadBooks();
+  view("lib");startPresence();await loadDone();await loadBooks();tourAuto();
 }
 async function submitAuth(){
   const email=$("#email").value.trim(),pass=$("#pass").value,err=$("#err");err.textContent="";
@@ -331,7 +366,7 @@ function card(b){
   const act=soon?`<button class="btn ghost" disabled>Segera hadir</button>`
     :open?(!b.file_path&&b.link_url?btn("link","Buka"):btn("baca",b.gratis&&!own?"Baca gratis":"Baca"))
     :nm?btn("beli","Beli paket ke admin"):btn("upgrade","Terkunci &middot; tambah paket"," ghost");
-  const bd=(b.baru?'<span class="bdg b-baru">BARU</span>':"")+(b.gratis?'<span class="bdg b-gratis">COBA GRATIS</span>':"")+(soon?'<span class="bdg b-segera">SEGERA HADIR</span>':"");
+  const bd=(b.gratis?'<span class="bdg b-gratis">COBA GRATIS</span>':"")+(soon?'<span class="bdg b-segera">SEGERA HADIR</span>':"");
   const cls=(!open&&!nm&&!soon?" lock":"")+(soon?" soon":"");
   return `<article class="card${cls}"><div class="cv"><img src="${PIX}" data-cp="${esc(b.cover_path||"")}" alt="Sampul ${esc(b.judul)}">${done[b.id]?`<span class="dn" title="Selesai">${done[b.id]}</span>`:""}${bd?`<div class="bdgs">${bd}</div>`:""}</div><div class="body"><h2>${esc(b.judul)}</h2><p class="moral">${esc(b.pesan)}</p>${(b.halaman||(b.usia&&b.usia.length))?`<span class="meta">${[b.halaman?b.halaman+" halaman":"",(b.usia||[]).join(" · ")].filter(Boolean).join(" · ")}</span>`:""}<div class="actions">${act}</div></div></article>`}
 function render(){
@@ -354,6 +389,7 @@ async function loadMembers(){
   const {data}=await sb.from("profiles").select("*").eq("is_admin",false).order("created_at",{ascending:false});
   const row=(p,pk,btns)=>`<div class="row" data-pk="${pk}"><div><b>${esc(p.nama)}</b><small>${esc(p.email)}${p.wa?" · "+esc(p.wa):""}</small></div><div class="actions">${p.wa?`<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${waNum(p.wa)}">WA</a>`:""}${selp(p.id,pk)}${btns}</div>${cksHtml(pk,p.kategori_akses||[])}</div>`;
   const L=data||[],pend=L.filter(p=>p.status!=="approved"),act=L.filter(p=>p.status==="approved");
+  memAct=act.length;memNew=L.filter(p=>p.status==="pending").length;renderStats();
   $("#pending").innerHTML=pend.map(p=>row(p,"A",`<button class="btn alt" data-a="setuju" data-id="${p.id}">Setujui</button>`+(p.status==="pending"?`<button class="btn red" data-a="tolak" data-id="${p.id}">Tolak</button>`:""))).join("")||'<p class="empty">Belum ada pendaftar baru.</p>';
   $("#active").innerHTML=act.map(p=>row(p,p.paket||"A",`<button class="btn alt" data-a="simpan" data-id="${p.id}">Simpan</button><button class="btn red" data-a="cabut" data-id="${p.id}">Cabut akses</button>`)).join("")||'<p class="empty">Belum ada anggota aktif.</p>';
 }
@@ -387,7 +423,7 @@ $("#t-masuk").onclick=()=>setMode("masuk");$("#t-daftar").onclick=()=>setMode("d
 $("#go").onclick=submitAuth;$("#pass").onkeydown=e=>{if(e.key==="Enter")submitAuth()};
 $("#q").oninput=render;$("#cek").onclick=boot;$("#cek2").onclick=boot;
 $("#tb-admin").onclick=()=>tab("admin");
-$("#out").onclick=async()=>{await clearPdfCache();await sb.auth.signOut();me=null;view("auth")};
+$("#out").onclick=async()=>{await clearPdfCache();await stopPresence();await sb.auth.signOut();me=null;view("auth")};
 
 /* ===== Pembaca PDF: isi keyboard + mewarnai ===== */
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -602,6 +638,114 @@ $("#rd-done").onclick=()=>{
 };
 $("#cele-ok").onclick=()=>$("#cele").classList.add("hidden");
 $("#stk").onclick=openStk;$("#stk-ok").onclick=()=>$("#stkbox").classList.add("hidden");
+/* ===== Statistik anggota + anggota online (Supabase Realtime Presence) ===== */
+let memAct=0,memNew=0,onlineN=0,pch=null;
+function renderStats(){$("#s-act").textContent=memAct;$("#s-new").textContent=memNew;$("#s-on").textContent=onlineN}
+function startPresence(){
+  if(pch||!me)return;
+  try{
+    pch=sb.channel("lza-online",{config:{presence:{key:me.id}}});
+    pch.on("presence",{event:"sync"},()=>{
+      const st=pch.presenceState();let n=0;
+      for(const k in st){if((st[k]||[]).some(m=>m.ok&&!m.admin))n++}
+      onlineN=n;renderStats();
+    });
+    pch.subscribe(async s=>{if(s==="SUBSCRIBED"){try{await pch.track({admin:!!me.is_admin,ok:me.status==="approved"})}catch(e){}}});
+  }catch(e){pch=null}
+}
+async function stopPresence(){if(pch){try{await sb.removeChannel(pch)}catch(e){}pch=null;onlineN=0;renderStats()}}
+
+/* ===== Panduan cara pakai ===== */
+const TOUR=[
+ ["📚","Pilih kategori","Geser tab di atas: Dongeng, Coding, Matematika, Mewarnai, dan lainnya."],
+ ["👶","Pilih usia anak","Tekan PAUD, TK, atau SD kelas 1-3 supaya isinya pas dengan usia anak."],
+ ["👆","Buka dan baca","Tekan tombol Baca pada kartu. Kartu berlabel COBA GRATIS bisa dicoba tanpa paket."],
+ ["✏️","Isi atau warnai","Di dalam worksheet, tekan Isi keyboard untuk menulis jawaban, atau Mewarnai untuk menggambar."],
+ ["⭐","Kumpulkan bintang","Sudah selesai? Tekan Selesai untuk dapat stiker. Koleksinya ada di tombol bintang di atas."],
+ ["📲","Pasang di HP","Buka menu browser lalu pilih Tambahkan ke layar utama, supaya mudah dibuka seperti aplikasi."],
+ ["📺","Mau di TV?","Tekan tombol Mode TV. Tombol jadi besar dan bisa dipilih pakai panah remote, OK untuk membuka, Back untuk kembali."]
+];
+let tn=0;
+function tourShow(){
+  const s=TOUR[tn];$("#tour-ic").textContent=s[0];$("#tour-t").textContent=s[1];$("#tour-d").textContent=s[2];
+  $("#tour-dots").innerHTML=TOUR.map((_,i)=>`<i class="${i===tn?"on":""}"></i>`).join("");
+  $("#tour-prev").classList.toggle("hidden",tn===0);
+  $("#tour-skip").classList.toggle("hidden",tn===TOUR.length-1);
+  $("#tour-next").textContent=tn===TOUR.length-1?"Mulai!":"Lanjut";
+}
+function tourOpen(){tn=0;tourShow();$("#tour").classList.remove("hidden");$("#tour-next").focus()}
+function tourClose(){$("#tour").classList.add("hidden");try{localStorage.setItem("lza_tour","1")}catch(e){}}
+function tourAuto(){let seen=false;try{seen=!!localStorage.getItem("lza_tour")}catch(e){}if(!seen)tourOpen()}
+$("#help").onclick=tourOpen;$("#tour-skip").onclick=tourClose;
+$("#tour-prev").onclick=()=>{if(tn>0){tn--;tourShow()}};
+$("#tour-next").onclick=()=>{if(tn<TOUR.length-1){tn++;tourShow()}else tourClose()};
+
+/* ===== Mode TV ===== */
+function tvLabel(){const on=document.documentElement.classList.contains("tv");$("#tvbtn").innerHTML="&#128250; Mode TV: "+(on?"Nyala":"Mati")}
+$("#tvbtn").onclick=()=>{const on=document.documentElement.classList.toggle("tv");try{localStorage.setItem("lza_tv",on?"1":"0")}catch(e){}tvLabel()};
+tvLabel();
+
+const isTV=()=>document.documentElement.classList.contains("tv");
+const FOC='button:not([disabled]),a[href],input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])';
+function scopeEl(){
+  for(const id of ["#tour","#cele","#stkbox","#reader"]){const e=$(id);if(e&&!e.classList.contains("hidden"))return e}
+  return document;
+}
+function vis(e){const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&!e.closest(".hidden")}
+function goBack(){
+  if(!$("#tour").classList.contains("hidden"))return tourClose(),true;
+  if(!$("#cele").classList.contains("hidden"))return $("#cele-ok").click(),true;
+  if(!$("#stkbox").classList.contains("hidden"))return $("#stk-ok").click(),true;
+  if(!$("#reader").classList.contains("hidden"))return $("#rd-x").click(),true;
+  return false;
+}
+function moveFocus(dir){
+  const sc=scopeEl(),list=[...sc.querySelectorAll(FOC)].filter(vis);
+  if(!list.length)return false;
+  let cur=document.activeElement;
+  if(!list.includes(cur)){list[0].focus();return true}
+  const cr=cur.getBoundingClientRect(),cx=cr.left+cr.width/2,cy=cr.top+cr.height/2;
+  let best=null,bs=1e9;
+  for(const e of list){
+    if(e===cur)continue;
+    const r=e.getBoundingClientRect(),x=r.left+r.width/2-cx,y=r.top+r.height/2-cy;
+    let main,side;
+    if(dir==="ArrowRight"){main=x;side=Math.abs(y)}
+    else if(dir==="ArrowLeft"){main=-x;side=Math.abs(y)}
+    else if(dir==="ArrowDown"){main=y;side=Math.abs(x)}
+    else{main=-y;side=Math.abs(x)}
+    if(main<=4)continue;
+    const sc2=main+side*2.5;
+    if(sc2<bs){bs=sc2;best=e}
+  }
+  if(!best)return false;
+  best.focus({preventScroll:true});
+  best.scrollIntoView({block:"center",inline:"center",behavior:"smooth"});
+  return true;
+}
+addEventListener("keydown",e=>{
+  if(!isTV())return;
+  const el=document.activeElement,tag=el&&el.tagName,typing=tag==="TEXTAREA"||(tag==="INPUT"&&!/^(button|checkbox|radio|submit)$/.test(el.type||""));
+  const back=e.key==="Escape"||e.key==="XF86Back"||e.key==="BrowserBack"||e.keyCode===10009||e.keyCode===461||(e.key==="Backspace"&&!typing);
+  if(back){if(goBack())e.preventDefault();return}
+  if(!/^Arrow(Up|Down|Left|Right)$/.test(e.key))return;
+  if(tag==="SELECT")return;
+  const rdOpen=!$("#reader").classList.contains("hidden")&&scopeEl()===$("#reader");
+  if(rdOpen){
+    if(typing)return;
+    const pg=$("#rd-pages");
+    if(e.key==="ArrowDown"){pg.scrollBy({top:260,behavior:"smooth"});e.preventDefault();return}
+    if(e.key==="ArrowUp"){pg.scrollBy({top:-260,behavior:"smooth"});e.preventDefault();return}
+    const bt=[...$("#reader .rd-head").querySelectorAll("button:not([disabled])")].filter(vis),i=bt.indexOf(el);
+    const nx=bt[(i+(e.key==="ArrowRight"?1:-1)+bt.length)%bt.length];
+    if(nx){nx.focus();e.preventDefault()}
+    return;
+  }
+  if(typing&&(e.key==="ArrowLeft"||e.key==="ArrowRight"))return;
+  if(moveFocus(e.key))e.preventDefault();
+  else if(e.key==="ArrowDown"||e.key==="ArrowUp"){scrollBy({top:e.key==="ArrowDown"?300:-300,behavior:"smooth"});e.preventDefault()}
+});
+
 boot();
 </script>
 </body>
