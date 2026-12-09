@@ -107,6 +107,7 @@ input:focus,.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .stk-box{max-height:80vh;overflow-y:auto;text-align:left}.stk-box h2{margin:0}.stk-box p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
 .stk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .stkc{background:var(--bg);border-radius:14px;padding:10px 6px;text-align:center}.stkc span{font-size:2.2rem;display:block;line-height:1.2}.stkc small{display:block;font-size:.74rem;line-height:1.2;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;max-width:min(92vw,440px);background:var(--red);color:#fff;font-weight:700;padding:12px 16px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);text-align:center}
 .hidden{display:none!important}
 h2.sec{margin:24px 0 10px}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px}
@@ -226,7 +227,7 @@ let me=null,books=[],covers={},mode="masuk";
 
 function view(n){["auth","wait","lib"].forEach(v=>$("#"+v).classList.toggle("hidden",v!==n));$("#top").classList.toggle("hidden",n==="auth");$("#tools").classList.toggle("hidden",n==="auth")}
 function setMode(m){mode=m;$("#t-masuk").classList.toggle("on",m==="masuk");$("#t-daftar").classList.toggle("on",m==="daftar");
-  $("#f-daftar").classList.toggle("hidden",m!=="daftar");$("#go").textContent=m==="daftar"?"Daftar":"Masuk";$("#err").textContent="";
+  $("#f-daftar").classList.toggle("hidden",m!=="daftar");$("#go").textContent=m==="daftar"?"Daftar":"Masuk";$("#err").textContent="";$("#err").style.color="";
   $("#pass").autocomplete=m==="daftar"?"new-password":"current-password"}
 function waNum(n){n=String(n||"").replace(/\D/g,"");return n.startsWith("0")?"62"+n.slice(1):n}
 
@@ -243,20 +244,50 @@ async function boot(){
   $("#tb-admin").classList.toggle("hidden",!me.is_admin);
   view("lib");startPresence();await loadDone();await loadBooks();tourAuto();
 }
+let authBusy=false;
+function authMsg(error){
+  const m=String(error&&error.message||"").toLowerCase();
+  if(m.includes("email not confirmed"))return "Email belum dikonfirmasi. Buka email kamu dan klik link konfirmasi, lalu masuk lagi.";
+  if(m.includes("invalid login"))return "Email atau kata sandi salah.";
+  if(m.includes("already registered")||m.includes("already been registered"))return "Email ini sudah terdaftar. Silakan pilih Masuk.";
+  if(m.includes("rate limit")||m.includes("too many"))return "Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.";
+  if(m.includes("password"))return "Kata sandi tidak memenuhi syarat (minimal 6 karakter).";
+  if(m.includes("email"))return "Format email tidak valid.";
+  if(m.includes("fetch")||m.includes("network")||!navigator.onLine)return "Tidak ada koneksi internet. Periksa sinyal lalu coba lagi.";
+  return "Terjadi kesalahan: "+(error&&error.message||"coba lagi");
+}
 async function submitAuth(){
-  const email=$("#email").value.trim(),pass=$("#pass").value,err=$("#err");err.textContent="";
+  if(authBusy)return;
+  const email=$("#email").value.trim(),pass=$("#pass").value,err=$("#err"),go=$("#go");
+  err.textContent="";err.style.color="";
   if(!email||!pass)return err.textContent="Isi email dan kata sandi.";
+  const nama=$("#nama").value.trim();
   if(mode==="daftar"){
-    const nama=$("#nama").value.trim();
     if(!nama)return err.textContent="Isi nama lengkap dulu.";
     if(pass.length<6)return err.textContent="Kata sandi minimal 6 karakter.";
-    const {error}=await sb.auth.signUp({email,password:pass,options:{data:{nama,wa:$("#wanum").value.trim()}}});
-    if(error)return err.textContent="Gagal daftar: "+error.message;
-  }else{
-    const {error}=await sb.auth.signInWithPassword({email,password:pass});
-    if(error)return err.textContent="Email atau kata sandi salah.";
   }
-  boot();
+  authBusy=true;go.disabled=true;go.textContent="Memproses...";
+  try{
+    if(mode==="daftar"){
+      const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{nama,wa:$("#wanum").value.trim()}}});
+      if(error)return err.textContent=authMsg(error);
+      /* Supabase: email sudah terdaftar -> identities kosong */
+      if(data&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0)
+        return err.textContent="Email ini sudah terdaftar. Silakan pilih Masuk.";
+      /* Konfirmasi email aktif -> belum ada sesi */
+      if(!data||!data.session){
+        setMode("masuk");$("#pass").value="";
+        err.style.color="var(--leaf)";
+        err.textContent="Pendaftaran berhasil! Kami sudah mengirim link konfirmasi ke "+email+". Klik link itu (cek juga folder Spam), lalu masuk di sini.";
+        return;
+      }
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email,password:pass});
+      if(error)return err.textContent=authMsg(error);
+    }
+    await boot();
+  }catch(e){err.textContent=authMsg(e)}
+  finally{authBusy=false;go.disabled=false;go.textContent=mode==="daftar"?"Daftar":"Masuk"}
 }
 let cur=null,inAdmin=false;
 const CATORDER=["Dongeng","Coding","Matematika","Calistung","Mewarnai","Bahasa Indonesia","Bahasa Inggris","Agama Islam","Teka-Teki Silang"],CATLABEL={"Teka-Teki Silang":"Teka-Teki"};
@@ -413,7 +444,12 @@ document.addEventListener("click",async e=>{
     if(lim&&cats.length!==lim)return alert("Paket "+pk+" harus pilih tepat "+lim+" kategori.");
     return setStatus(id,{status:"approved",paket:pk,kategori_akses:pk==="C"?[]:cats});
   }
-  if(a==="tolak"||a==="cabut")setStatus(id,{status:"rejected"});
+  if(a==="tolak"||a==="cabut"){
+    const nm=(t.closest(".row")?.querySelector("b")?.textContent)||"anggota ini";
+    const q=a==="tolak"?"Tolak pendaftaran "+nm+"?":"Cabut akses "+nm+"? Dia tidak bisa membuka isi berbayar lagi sampai disetujui ulang.";
+    if(!confirm(q))return;
+    setStatus(id,{status:"rejected"});
+  }
 });
 document.addEventListener("change",e=>{
   const s=e.target.closest("select[data-p]");if(!s)return;
@@ -445,13 +481,51 @@ function setRM(m){
   if(m!=="warna")setTool("kuas");else markTools();
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
 }
-function saveF(){if(!rd)return;try{localStorage.setItem(rd.key,JSON.stringify(rd.fields.filter(f=>f.t.trim())))}catch(e){}}
+/* Warna disimpan di IndexedDB (muat jauh lebih banyak dari localStorage ~5MB) */
+const IDB=(()=>{
+  let p=null;
+  const db=()=>p||(p=new Promise((res,rej)=>{
+    if(!("indexedDB" in window))return rej(new Error("no idb"));
+    const r=indexedDB.open("lza-isian",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("kv");
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+  }));
+  const tx=(m,f)=>db().then(d=>new Promise((res,rej)=>{
+    const t=d.transaction("kv",m),r=f(t.objectStore("kv"));
+    t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error);
+  }));
+  return {get:k=>tx("readonly",s=>s.get(k)),set:(k,v)=>tx("readwrite",s=>s.put(v,k)),del:k=>tx("readwrite",s=>s.delete(k))};
+})();
+let warnedSave=false;
+function saveFail(){
+  if(warnedSave)return;warnedSave=true;
+  toast("Memori HP penuh, isian/warna terakhir mungkin tidak tersimpan. Hapus warna di worksheet lama atau kosongkan ruang HP.");
+}
+function toast(msg){
+  let t=$("#toast");
+  if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","alert");document.body.appendChild(t)}
+  t.textContent=msg;t.classList.remove("hidden");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add("hidden"),7000);
+}
+function saveF(){if(!rd)return;try{localStorage.setItem(rd.key,JSON.stringify(rd.fields.filter(f=>f.t.trim())))}catch(e){saveFail()}}
+let saveDT=null;
 function saveD(){
-  if(!rd)return;
+  if(!rd)return;const key=rd.keyD,draw=rd.draw;
+  clearTimeout(saveDT);
+  saveDT=setTimeout(async()=>{
+    const has=Object.values(draw).some(a=>a&&a.length);
+    try{if(has)await IDB.set(key,draw);else await IDB.del(key)}
+    catch(e){
+      try{if(has)localStorage.setItem(key,JSON.stringify(draw));else localStorage.removeItem(key)}catch(x){saveFail()}
+    }
+  },250);
+}
+async function loadD(key){
   try{
-    const has=Object.values(rd.draw).some(a=>a&&a.length);
-    if(has)localStorage.setItem(rd.keyD,JSON.stringify(rd.draw));else localStorage.removeItem(rd.keyD);
-  }catch(e){}
+    const v=await IDB.get(key);if(v)return v;
+    const old=localStorage.getItem(key);/* pindahkan data lama dari localStorage */
+    if(old){const d=JSON.parse(old)||{};await IDB.set(key,d);localStorage.removeItem(key);return d}
+  }catch(e){try{return JSON.parse(localStorage.getItem(key)||"{}")||{}}catch(x){}}
+  return {};
 }
 function fitW(i){i.style.width=Math.max(14,i.value.length*3.6)+"%"}
 function fsFor(f,t){
@@ -590,7 +664,8 @@ async function openReader(b){
     if(tok!==rdTok)return;
     const key="isi:"+me.id+":"+b.id,keyD="warna:"+me.id+":"+b.id;let fields=[],draw={};
     try{fields=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
-    try{draw=JSON.parse(localStorage.getItem(keyD)||"{}")||{}}catch(e){}
+    draw=await loadD(keyD);
+    if(tok!==rdTok)return;
     rd={book:b,pdf,key,keyD,fields,draw,undo:[],obs:null};
     const first=await pdf.getPage(1),v1=first.getViewport({scale:1}),box=$("#rd-pages");box.innerHTML="";
     rd.obs=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)renderPage(x.target)}),{root:box,rootMargin:"700px 0px"});
